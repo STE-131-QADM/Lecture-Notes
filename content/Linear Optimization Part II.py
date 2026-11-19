@@ -458,6 +458,24 @@ def _(mo):
 
     Notice also that every linear function is both convex and concave, since the inequalities in the definition hold as equalities.
 
+    !!! note "Testing convexity and concavity"
+        For twice differentiable functions of one variable, convexity and concavity can be determined using the second derivative.
+
+        Let \(f:I\to\mathbb{R}\) be a twice differentiable function defined on an open interval \(I\subseteq\mathbb{R}\). Then
+
+        - \(f\) is convex if and only if \(f''(x)\geq 0\) for all \(x\in I\).
+        - \(f\) is concave if and only if \(f''(x)\leq 0\) for all \(x\in I\).
+
+        Intuitively, convexity means that the slope of the function is nondecreasing, whereas concavity means that the slope is nonincreasing.
+
+        Note that for a linear function, \(f''(x)=0\) everywhere. Consequently, every linear function is both convex and concave.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ## Local and global optimizers
 
     When solving an optimization problem, an important distinction is whether the solution is only optimal in its immediate surroundings or whether it is optimal over the entire feasible set.
