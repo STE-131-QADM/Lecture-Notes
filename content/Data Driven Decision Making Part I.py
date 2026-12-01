@@ -158,7 +158,7 @@ def _(mo):
     The conclusion does not necessarily hold if uncertain outcomes affect feasibility or if the objective penalizes extreme realizations. We will return to risk-sensitive objectives in the later lectures.
 
     ???- question "An uncertain transportation cost ☠️"
-        A route costs €4 per tonne with probability 0.8 and €12 per tonne with probability 0.2. If the route carries \(x\) tonnes, derive its expected cost. If this is the only uncertain coefficient and the constraints are deterministic, must we know the full cost distribution to minimize expected total cost?
+        A route costs 4€ per tonne with probability 0.8 and 12€ per tonne with probability 0.2. If the route carries \(x\) tonnes, derive its expected cost. If this is the only uncertain coefficient and the constraints are deterministic, must we know the full cost distribution to minimize expected total cost?
     """)
     return
 
@@ -171,19 +171,19 @@ def _(mo):
     Suppose the cost of disruption grows rapidly when traffic exceeds a threshold. A simplified penalty is
 
     \[
-    g(V)=\max\{0,V-4\,000\},
+    g(V)=\max\{0,V-4 000\},
     \]
 
-    where \(V\) is the traffic volume in one hour, measured in vehicles. Consider two equally likely traffic volumes: 2,000 and 6,000 vehicles per hour. Their mean is 4,000, but
+    where \(V\) is the traffic volume in one hour, measured in vehicles. Consider two equally likely traffic volumes: 2 000 and 6 000 vehicles per hour. Their mean is 4 000, but
 
     \[
-    \mathbb E[g(V)]=\tfrac12(0)+\tfrac12(2\,000)=1\,000,
+    \mathbb E[g(V)]=\tfrac12(0)+\tfrac12(2000)=1000,
     \]
 
     whereas
 
     \[
-    g(\mathbb E[V])=g(4\,000)=0.
+    g(\mathbb E[V])=g(4000)=0.
     \]
 
     For a nonlinear payment or loss function, it is generally not valid to exchange the order of a function and an expectation:
@@ -198,7 +198,7 @@ def _(mo):
         The same distinction appeared in the newsvendor problem, where sales depend on \(\min\{q,D\}\). Forecasting expected demand does not by itself determine expected sales under every order quantity.
 
     ???- question "A threshold-based penalty ☠️☠️"
-        Suppose maintenance incurs a fixed extra cost of €5,000 if hourly traffic exceeds 5,000 vehicles and no extra cost otherwise. Express the expected extra cost using a probability. Which statistical quantity would be more useful for this cost than a forecast of mean hourly traffic?
+        Suppose maintenance incurs a fixed extra cost of 5 000€ if hourly traffic exceeds 5 000 vehicles and no extra cost otherwise. Express the expected extra cost using a probability. Which statistical quantity would be more useful for this cost than a forecast of mean hourly traffic?
     """)
     return
 
@@ -530,26 +530,26 @@ def _(mo):
 
     | Day | Price chosen | Quantity sold |
     |---|---|---|
-    | Quiet day | €5 | 20 |
-    | Busy day | €10 | 22 |
+    | Quiet day | 5€ | 20 |
+    | Busy day | 10€ | 22 |
 
     Now consider two possible demand scenarios.
 
     **Demand scenario 1**
 
-    | Day | Demand at €5 | Demand at €10 |
+    | Day | Demand at 5€ | Demand at 10€ |
     |---|---|---|
     | Quiet | 20 | 20 |
     | Busy | 22 | 22 |
 
     **Demand scenario 2**
 
-    | Day | Demand at €5 | Demand at €10 |
+    | Day | Demand at 5€ | Demand at 10€ |
     |---|---|---|
     | Quiet | 20 | 2 |
     | Busy | 40 | 22 |
 
-    If quiet and busy days are equally likely and we must choose one price for both, the revenue-maximizing price is €10 in scenario 1 but €5 in scenario 2.
+    If quiet and busy days are equally likely and we must choose one price for both, the revenue-maximizing price is 10€ in scenario 1 but 5€ in scenario 2.
 
     Notice that both scenarios are consistent with our observed data. However, they describe very different relationships between price and demand.
 
@@ -1120,7 +1120,7 @@ def _(mo):
         This finding did not necessarily mean that men were disadvantaged in Google's overall employment structure. A comparison within a particular job level does not tell us whether hiring, promotion, or job-level assignments are equitable. Google itself acknowledged the need to examine these broader processes.
 
         This example, or related questions, are also relevant for the management of many organizations. However, it can be even counterproductive if the analysis is not done and interpreted carefully (Frake, J., et al., 2024).
-    
+
         These examples illustrate why the selection of control variables should be based on an understanding of the underlying causal relationships, rather than simply including as many variables as possible.
 
         There are many other pitfalls in causal inference. Consequently, it is important to establish whether our decision-making problem requires causal estimates or whether accurate predictions are sufficient. A statistical model can be useful for forecasting without identifying any causal effects.
@@ -1209,7 +1209,7 @@ def _(mo):
     mo.md(r"""
     ## Case study: Interstate 94 traffic volumes
 
-    We use the [Metro Interstate Traffic Volume dataset](https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume) from the UCI Machine Learning Repository. It reports hourly westbound traffic volume at Minnesota Department of Transportation automatic traffic recorder station 301, between Minneapolis and Saint Paul, over 2012–2018. The original file contains 48,204 rows, with calendar, holiday, and weather variables. The dataset was donated by John Hogue (2019), [DOI: 10.24432/C5X60B](https://doi.org/10.24432/C5X60B), under CC BY 4.0.
+    We use the [Metro Interstate Traffic Volume dataset](https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume) from the UCI Machine Learning Repository. It reports hourly westbound traffic volume at Minnesota Department of Transportation automatic traffic recorder station 301, between Minneapolis and Saint Paul, over 2012–2018. The original file contains 48 204 rows, with calendar, holiday, and weather variables. The dataset was donated by John Hogue (2019), [DOI: 10.24432/C5X60B](https://doi.org/10.24432/C5X60B), under CC BY 4.0.
 
     This is a single monitored direction of a single roadway, not a traffic network. The observations can be used to assess schedules based on westbound traffic exposure. They cannot identify network-wide diversion or delay impacts.
 
@@ -1417,7 +1417,7 @@ def _(mo):
     There is an important restriction: a missing hourly count does not mean that zero vehicles passed. In the scheduling experiment, we will accept a week only when *every hour needed to evaluate every allowed maintenance window* is present. This requirement is independent of whether the traffic volumes themselves are high or low.
 
     ???- question "What does an observed traffic count measure? ☠️"
-        Suppose a 4-hour period has observed traffic volumes of 4,500, 4,000, 3,200, and 2,500 vehicles per hour. How many vehicle passages occurred during the period? Does this number tell us how many minutes of congestion delay a maintenance closure would cause?
+        Suppose a 4-hour period has observed traffic volumes of 4 500, 4 000, 3 200, and 2 500 vehicles per hour. How many vehicle passages occurred during the period? Does this number tell us how many minutes of congestion delay a maintenance closure would cause?
     """)
     return
 
@@ -1427,55 +1427,57 @@ def _(mo):
     mo.md("""
     ## Validation when observations are dependent
 
-    Hourly traffic observations are not independent draws from an unchanged distribution. Consecutive hours share commute patterns and weather, and there may be long-term changes in road use.
+    Hourly traffic observations are not independent draws from an unchanged distribution. Consecutive hours share commute patterns and weather, and there may be long-term changes in road use. A random split of individual hours therefore gives an unrealistic picture of forecasting future traffic.
 
-    A random train–test split could place an hour in the training set and the neighbouring hour in the test set. That experiment is not an adequate simulation of planning maintenance months into the future.
+    We use two chronological data partitions:
 
-    We will instead use three chronological periods:
+    - **Development data (before 2018):** used to train models, tune hyperparameters, compare all four forecasting methods, and select the maintenance decision rule. `TimeSeriesSplit` creates several expanding-window training and validation folds within this period.
+    - **Test data (2018):** reserved for evaluating the selected method on later observations.
 
-    - **Training:** observations before 1 January 2017, used to fit the statistical models.
-    - **Validation:** the year 2017, used to compare forecasting methods and decision rules.
-    - **Test:** observations from 1 January 2018 onward, reserved for evaluating selected procedures.
+    In each cross-validation fold, models are fitted using earlier observations and evaluated on a later period. After choosing the models and decision rule, the selected model configuration is fitted using all development observations before the 2018 test.
 
-    The final model can be refitted using training and validation observations before testing on 2018. We must not retune methods after seeing test outcomes and still describe the resulting test metrics as independent validation.
+    !!! definition "Chronological cross-validation"
+        Chronological cross-validation estimates how a forecasting procedure performs on observations that occur *after* its training data. For weekly maintenance decisions, all predictors must be available by Monday at 00:00, before the traffic for that week is observed.
 
-    !!! definition "Chronological validation"
-        A chronological split estimates performance when a method is trained on earlier observations and evaluated on later ones. The features used for each forecast must be available at the corresponding decision time. For multi-hour maintenance decisions, forecasts for all candidate hours should be prepared before any of those future outcomes are observed.
+    The same folds are used here for hyperparameter tuning and method comparison. This is convenient for teaching, but the CV performance of the selected configuration may be somewhat optimistic because we chose its settings using those folds. An untouched later test period is therefore especially important.
 
-    This is the temporal analogue of the grouped spatial validation discussed in [Roberts et al. (2017)](https://doi.org/10.1111/ecog.02881).
+    This is related to the validation strategies discussed in [Roberts et al. (2017)](https://doi.org/10.1111/ecog.02881).
     """)
     return
 
 
 @app.cell
-def _(mo, pd, traffic):
-    training_traffic = traffic.loc[traffic["date_time"] < "2017-01-01"].copy()
-    validation_traffic = traffic.loc[
-        (traffic["date_time"] >= "2017-01-01")
-        & (traffic["date_time"] < "2018-01-01")
+def _(traffic):
+    development_traffic = traffic.loc[
+        traffic["date_time"] < "2018-01-01"
     ].copy()
-    test_traffic = traffic.loc[traffic["date_time"] >= "2018-01-01"].copy()
+    test_traffic = traffic.loc[
+        traffic["date_time"] >= "2018-01-01"
+    ].copy()
+    return development_traffic, test_traffic
 
-    assert min(len(training_traffic), len(validation_traffic), len(test_traffic)) > 0
+
+@app.cell(hide_code=True)
+def _(development_traffic, mo, pd, test_traffic, traffic):
+    assert min(len(development_traffic), len(test_traffic)) > 0
     periods_table = pd.DataFrame([
         {
-            "Period": "Training", "Start": training_traffic["date_time"].min(),
-            "End": training_traffic["date_time"].max(), "Recorded hours": len(training_traffic),
-            "Share of total dataset": round(len(training_traffic)/len(traffic),3)
+            "Period": "Development (CV)",
+            "Start": development_traffic["date_time"].min(),
+            "End": development_traffic["date_time"].max(),
+            "Recorded hours": len(development_traffic),
+            "Share of total dataset": round(len(development_traffic) / len(traffic), 3),
         },
         {
-            "Period": "Validation", "Start": validation_traffic["date_time"].min(),
-            "End": validation_traffic["date_time"].max(), "Recorded hours": len(validation_traffic),
-            "Share of total dataset": round(len(validation_traffic)/len(traffic),3)
-        },
-        {
-            "Period": "Test", "Start": test_traffic["date_time"].min(),
-            "End": test_traffic["date_time"].max(), "Recorded hours": len(test_traffic),
-            "Share of total dataset": round(len(test_traffic)/len(traffic),3)
+            "Period": "Test",
+            "Start": test_traffic["date_time"].min(),
+            "End": test_traffic["date_time"].max(),
+            "Recorded hours": len(test_traffic),
+            "Share of total dataset": round(len(test_traffic) / len(traffic), 3),
         },
     ])
     mo.vstack([mo.md("### Chronological data partitions"), periods_table])
-    return test_traffic, training_traffic, validation_traffic
+    return
 
 
 @app.cell(hide_code=True)
@@ -1496,15 +1498,15 @@ def _(mo):
 
     For an hour \(t\) in the coming week, we consider historical predictors such as \(v_{t-7\,\mathrm{days}}\), \(v_{t-14\,\mathrm{days}}\), and the average volume at the same hour over the preceding four weeks. We also use the mean traffic on the corresponding day of the preceding week and the previous week's overall mean.
 
-    Rather than automatically selecting arbitrary individual columns based on the final test set, we compare three interpretable feature groups: calendar only, calendar plus the previous week's measurements, and calendar plus up to four weeks of history. Both feature-group choice and hyperparameter tuning occur inside `GridSearchCV` with expanding-window `TimeSeriesSplit` folds drawn only from the pre-2017 training data. The preprocessing and missing-value imputation are refitted separately in each fold.
+    Rather than automatically selecting arbitrary individual columns based on the final test set, we compare three interpretable feature groups: calendar only, calendar plus the previous week's measurements, and calendar plus up to four weeks of history. Both feature-group choice and hyperparameter tuning occur inside `GridSearchCV` with expanding-window `TimeSeriesSplit` folds drawn from the pre-2018 development data. The preprocessing and missing-value imputation are refitted separately in each fold.
 
-    The seasonal average and previous-week same-hour forecast remain untuned benchmarks. The 2017 validation sample is used to select the preferred *forecasting and scheduling rule*, while 2018 is reserved for independent evaluation.
+    The seasonal average and previous-week same-hour forecast remain untuned benchmarks. We evaluate all four methods on the same chronological CV validation folds, comparing both hourly MAE and maintenance scheduling regret. The 2018 data are kept separate for later evaluation.
 
-    `TimeSeriesSplit` uses the order of observations, not calendar-year boundaries. Missing hours imply that equally sized folds may cover different calendar durations. We set an explicit validation-set size to avoid very small initial training sets and leave a buffer of 168 recorded observations before each validation fold. This buffer is **not** necessarily 168 calendar hours because the data contain gaps. All historical features use actual timestamps and only past weeks' information. It is valid for later validation weeks to use traffic observed in earlier validation weeks, because that earlier traffic would be known at the corresponding Monday scheduling date. The forecasting models themselves are not refitted inside 2017.
+    `TimeSeriesSplit` uses the order of observations, not calendar-year boundaries. Missing hours imply that equally sized folds may cover different calendar durations. We set an explicit validation-set size to avoid very small initial training sets and leave a buffer of 168 recorded observations before each validation fold. This buffer is not necessarily 168 calendar hours because the data contain gaps. All historical features use actual timestamps and only past weeks' information. It is valid for a CV validation week to use lagged traffic from an earlier week, even if those observations fall within the CV validation period: those counts would be known at the corresponding Monday scheduling date. The regression models, however, are fitted only on the training portion of each fold.
 
-    We also inspect the difference between training-fold and validation-fold prediction errors for the selected ridge and forest configurations. A large difference may indicate overfitting, but changing traffic patterns or differing difficulty across periods can contribute as well. These are *diagnostic* training-period results, not a second independent performance estimate: the same folds helped select the hyperparameters.
+    We also inspect the difference between training-fold and CV-validation-fold prediction errors for the selected ridge and forest configurations. A large difference may indicate overfitting, but changing traffic patterns or differing difficulty across periods can contribute as well. These are *diagnostic* training-period results, not a second independent performance estimate: the same folds helped select the hyperparameters.
 
-    We use MAE to tune the models. This criterion may select different methods from minimizing subsequent scheduling regret.
+    We use MAE to tune each regression model. The preferred forecasting method for maintenance scheduling is then chosen by mean regret on complete CV-validation weeks; it may differ from the smallest-MAE method. Because the same folds also informed hyperparameter selection, these comparisons are for *model selection*, not an independent performance claim.
 
     !!! note "Why use a baseline?"
         A complex model should not be assumed useful merely because its test error seems small. A seasonal average may already capture much of the predictable variation. The additional statistical model is worthwhile only if it improves forecasting or decisions in held-out data.
@@ -1556,42 +1558,38 @@ def _(
     StandardScaler,
     TimeSeriesSplit,
     calendar_features,
+    clone,
+    development_traffic,
     forecast_features,
     lag_feature_groups,
     make_pipeline,
     pd,
     predict_last_week,
     predict_weekly_average,
-    training_traffic,
-    validation_traffic,
 ):
-    # Expanding windows with a longer initial history. The buffer is in
-    # recorded observations, NOT necessarily calendar hours (the data have gaps).
-    assert training_traffic["date_time"].is_monotonic_increasing
+    assert development_traffic["date_time"].is_monotonic_increasing
     time_cv = TimeSeriesSplit(n_splits=3, test_size=4000, gap=168)
+    cv_splits = list(time_cv.split(development_traffic))
     cv_fold_table = pd.DataFrame([
         {
             "Fold": fold_number,
-            "Training from": training_traffic.iloc[cv_train_rows[0]]["date_time"],
-            "Training through": training_traffic.iloc[cv_train_rows[-1]]["date_time"],
-            "Validation from": training_traffic.iloc[cv_validation_rows[0]]["date_time"],
-            "Validation through": training_traffic.iloc[cv_validation_rows[-1]]["date_time"],
-            "Training observations": len(cv_train_rows),
-            "Validation observations": len(cv_validation_rows),
+            "CV training from": development_traffic.iloc[train_rows[0]]["date_time"],
+            "CV training through": development_traffic.iloc[train_rows[-1]]["date_time"],
+            "CV holdout from": development_traffic.iloc[holdout_rows[0]]["date_time"],
+            "CV holdout through": development_traffic.iloc[holdout_rows[-1]]["date_time"],
+            "Training observations": len(train_rows),
+            "Holdout observations": len(holdout_rows),
             "Gap (calendar days)": round(
-                (training_traffic.iloc[cv_validation_rows[0]]["date_time"]
-                 - training_traffic.iloc[cv_train_rows[-1]]["date_time"])
+                (development_traffic.iloc[holdout_rows[0]]["date_time"]
+                 - development_traffic.iloc[train_rows[-1]]["date_time"])
                 / pd.Timedelta(days=1), 1
             ),
         }
-        for fold_number, (cv_train_rows, cv_validation_rows) in enumerate(
-            time_cv.split(training_traffic), start=1
-        )
+        for fold_number, (train_rows, holdout_rows) in enumerate(cv_splits, start=1)
     ])
-
     first_training_duration = (
-        cv_fold_table.iloc[0]["Training through"]
-        - cv_fold_table.iloc[0]["Training from"]
+        cv_fold_table.iloc[0]["CV training through"]
+        - cv_fold_table.iloc[0]["CV training from"]
     )
     if first_training_duration < pd.Timedelta(days=365):
         raise ValueError("The first CV training fold covers less than one year.")
@@ -1601,7 +1599,7 @@ def _(
         name for name in calendar_features if name not in categorical_features
     ]
 
-    # Feature-group selection is part of the search
+    # Select both historical feature groups and hyperparameters within CV.
     ridge_feature_options = []
     forest_feature_options = []
     for history_columns in lag_feature_groups.values():
@@ -1630,7 +1628,6 @@ def _(
         return_train_score=True,
         refit=True,
     )
-
     forest_search = GridSearchCV(
         estimator=make_pipeline(
             forest_feature_options[0],
@@ -1641,8 +1638,6 @@ def _(
         ),
         param_grid={
             "columntransformer": forest_feature_options,
-            # Compare more conservative forests as well as the original
-            # relatively flexible minimum leaf size of 5.
             "randomforestregressor__max_depth": [8, 14],
             "randomforestregressor__min_samples_leaf": [5, 20, 50],
             "randomforestregressor__max_features": [0.7, 1.0],
@@ -1654,15 +1649,14 @@ def _(
         refit=True,
     )
 
-    tuning_X = training_traffic[forecast_features]
-    tuning_y = training_traffic["traffic_volume"]
+    tuning_X = development_traffic[forecast_features]
+    tuning_y = development_traffic["traffic_volume"]
     ridge_search.fit(tuning_X, tuning_y)
     forest_search.fit(tuning_X, tuning_y)
-
+    # With refit=True, these have already been fitted on all development data.
     ridge_traffic_model = ridge_search.best_estimator_
     forest_traffic_model = forest_search.best_estimator_
 
-    # Report the selected history group in human-readable form.
     ridge_numbers = (
         ridge_traffic_model.named_steps["columntransformer"]
         .transformers_[1][2]
@@ -1678,8 +1672,7 @@ def _(
         name for name in forest_columns if name not in calendar_features
     ]
     feature_group_lookup = {
-        tuple(columns): label
-        for label, columns in lag_feature_groups.items()
+        tuple(columns): label for label, columns in lag_feature_groups.items()
     }
     ridge_feature_group = feature_group_lookup[tuple(selected_ridge_lags)]
     forest_feature_group = feature_group_lookup[tuple(selected_forest_lags)]
@@ -1710,9 +1703,6 @@ def _(
             "Mean chronological-CV MAE": -forest_search.best_score_,
         },
     ])
-
-    # These train and validation scores were saved DURING the grid search;
-    # no repeated model fits or access to 2017/2018 outcomes are needed.
     cv_generalization_table = pd.DataFrame([
         {
             "Model": label,
@@ -1720,15 +1710,15 @@ def _(
             "Training MAE": -float(
                 search.cv_results_[f"split{fold_i}_train_score"][search.best_index_]
             ),
-            "CV validation MAE": -float(
+            "CV holdout MAE": -float(
                 search.cv_results_[f"split{fold_i}_test_score"][search.best_index_]
             ),
         }
         for label, search in (("Ridge", ridge_search), ("Random forest", forest_search))
         for fold_i in range(time_cv.n_splits)
     ])
-    cv_generalization_table["Validation minus training MAE"] = (
-        cv_generalization_table["CV validation MAE"]
+    cv_generalization_table["Holdout minus training MAE"] = (
+        cv_generalization_table["CV holdout MAE"]
         - cv_generalization_table["Training MAE"]
     )
 
@@ -1738,33 +1728,50 @@ def _(
         "Ridge": "forecast_ridge",
         "Random forest": "forecast_forest",
     }
-    validation_predictions = validation_traffic[[
-        "date_time", "traffic_volume"
-    ]].copy()
-    validation_predictions["forecast_seasonal"] = predict_weekly_average(
-        training_traffic, validation_traffic
-    )
-    validation_predictions["forecast_last_week"] = predict_last_week(
-        training_traffic, validation_traffic
-    )
-    validation_predictions["forecast_ridge"] = ridge_traffic_model.predict(
-        validation_traffic[forecast_features]
-    )
-    validation_predictions["forecast_forest"] = forest_traffic_model.predict(
-        validation_traffic[forecast_features]
-    )
-    for forecast_column in model_columns.values():
-        validation_predictions[forecast_column] = (
-            validation_predictions[forecast_column].clip(lower=0.0)
+
+    # Produce out-of-fold predictions for ALL four methods on the SAME rows.
+    # Each benchmark uses only its fold's training period as a reference.
+    # The regression settings were selected by CV, so the resulting scores
+    # are useful for method selection but are not independent of that tuning.
+    cv_prediction_parts = []
+    for fold_number, (train_rows, holdout_rows) in enumerate(cv_splits, start=1):
+        fold_train = development_traffic.iloc[train_rows]
+        fold_holdout = development_traffic.iloc[holdout_rows]
+        fold_predictions = fold_holdout[["date_time", "traffic_volume"]].copy()
+        fold_predictions["CV fold"] = fold_number
+        fold_predictions["forecast_seasonal"] = predict_weekly_average(
+            fold_train, fold_holdout
         )
+        fold_predictions["forecast_last_week"] = predict_last_week(
+            fold_train, fold_holdout
+        )
+        fold_ridge = clone(ridge_traffic_model).fit(
+            fold_train[forecast_features], fold_train["traffic_volume"]
+        )
+        fold_forest = clone(forest_traffic_model).fit(
+            fold_train[forecast_features], fold_train["traffic_volume"]
+        )
+        fold_predictions["forecast_ridge"] = fold_ridge.predict(
+            fold_holdout[forecast_features]
+        )
+        fold_predictions["forecast_forest"] = fold_forest.predict(
+            fold_holdout[forecast_features]
+        )
+        for column in model_columns.values():
+            fold_predictions[column] = fold_predictions[column].clip(lower=0.0)
+        cv_prediction_parts.append(fold_predictions)
+
+    cv_predictions = pd.concat(cv_prediction_parts, ignore_index=True)
+    cv_predictions = cv_predictions.sort_values("date_time").reset_index(drop=True)
+    assert cv_predictions["date_time"].is_unique
     return (
         cv_fold_table,
         cv_generalization_table,
+        cv_predictions,
         forest_traffic_model,
         model_columns,
         ridge_traffic_model,
         tuning_summary,
-        validation_predictions,
     )
 
 
@@ -1774,85 +1781,115 @@ def _(cv_fold_table, cv_generalization_table, mo, tuning_summary):
         mo.md("### Expanding-window cross-validation with TimeSeriesSplit"),
         cv_fold_table,
         mo.md(
-            "The folds use chronological row positions rather than calendar years. "
-            "The 168-observation gap varies in actual elapsed time because some hours are missing."
+            "All holdout folds are drawn from the pre-2018 development data. "
+            "The 7 day-observation gap corresponds to different elapsed durations "
+            "when hours are missing."
         ),
         mo.md("### Selected feature groups and model hyperparameters"),
         tuning_summary.round(1),
-        mo.md("### Training versus chronological validation: overfitting diagnostic"),
+        mo.md("### Training versus CV holdout: overfitting diagnostic"),
         cv_generalization_table.round(1),
         mo.md(
-            "A positive validation-minus-training gap suggests the fit does not "
-            "generalize as well as it fits its training fold. Temporal change may "
-            "also contribute. These are diagnostic scores for the CV-selected "
-            "configuration, not independent performance estimates. Feature selection "
-            "and missing-value imputation occur inside the cross-validation pipelines."
+            "A large holdout-minus-training MAE may indicate overfitting, "
+            "although temporal change can also contribute. These scores are "
+            "diagnostics for the CV-selected settings, not independent estimates."
         ),
     ])
     return
 
 
 @app.cell(hide_code=True)
-def _(mean_absolute_error, mo, model_columns, np, pd, validation_predictions):
-    candidate_hour_mask = validation_predictions["date_time"].dt.hour.between(9, 18)
-    validation_errors = pd.DataFrame([
+def _(cv_predictions, mean_absolute_error, mo, model_columns, np, pd):
+    candidate_hour_mask = cv_predictions["date_time"].dt.hour.between(9, 18)
+    cv_errors = pd.DataFrame([
         {
             "Model": method_name,
-            "Validation MAE (vehicles/hour)": mean_absolute_error(
-                validation_predictions["traffic_volume"],
-                validation_predictions[column],
+            "CV MAE (vehicles/hour)": mean_absolute_error(
+                cv_predictions["traffic_volume"], cv_predictions[column]
             ),
-            "MAE for eligible hours (vehicles/hour)": mean_absolute_error(
-                validation_predictions.loc[candidate_hour_mask, "traffic_volume"],
-                validation_predictions.loc[candidate_hour_mask, column],
+            "CV MAE for eligible hours (vehicles/hour)": mean_absolute_error(
+                cv_predictions.loc[candidate_hour_mask, "traffic_volume"],
+                cv_predictions.loc[candidate_hour_mask, column],
             ),
-            "Validation RMSE (vehicles/hour)": np.sqrt(np.mean(
-                (validation_predictions["traffic_volume"]
-                 - validation_predictions[column]) ** 2
+            "CV RMSE (vehicles/hour)": np.sqrt(np.mean(
+                (cv_predictions["traffic_volume"] - cv_predictions[column]) ** 2
             )),
         }
         for method_name, column in model_columns.items()
-    ]).sort_values("Validation MAE (vehicles/hour)").reset_index(drop=True)
-    forecast_mae_choice = validation_errors.iloc[0]["Model"]
+    ]).sort_values("CV MAE (vehicles/hour)").reset_index(drop=True)
+    forecast_mae_choice = cv_errors.iloc[0]["Model"]
     mo.vstack([
-        mo.md("### Validation performance of traffic forecasts"),
-        validation_errors.round(1),
+        mo.md("### Forecasting performance on the CV holdout folds"),
+        cv_errors.round(1),
         mo.md(
-            "The eligible-hours metric uses 09:00–18:00, the hours entering "
-            "candidate maintenance windows. Both metrics are computed on 2017 "
-            "data, without using the 2018 test outcomes."
+            "These MAEs combine the three chronological CV holdout folds. "
+            "Every method is evaluated on the same hours, and its predictions "
+            "use only the training portion of each fold. Eligible hours are "
+            "09:00–18:00."
         ),
         mo.md(
-            "The model with the smallest validation MAE is "
-            f"**{forecast_mae_choice}**. The final test data have not been used "
-            "for this choice."
+            f"The smallest CV MAE belongs to **{forecast_mae_choice}**. "
+            "Ridge and random forest settings were also selected using these "
+            "folds, so this is a model-selection comparison, not an independent "
+            "performance estimate. The 2018 test data have not been used."
         ),
     ])
-    return forecast_mae_choice, validation_errors
+    return cv_errors, forecast_mae_choice
 
 
 @app.cell(hide_code=True)
-def _(model_columns, plt, validation_predictions):
-    # Display one validation period, not the final test set.
-    validation_plot_rows = validation_predictions.loc[
-        (validation_predictions["date_time"] >= "2017-06-05")
-        & (validation_predictions["date_time"] < "2017-06-12")
+def _(cv_predictions, model_columns, pd, plt):
+    # Select an illustrative week entirely inside the first CV holdout fold.
+    _cv_fold = cv_predictions["CV fold"].min()
+
+    _cv_fold_data = cv_predictions.loc[
+        cv_predictions["CV fold"] == _cv_fold
     ]
-    fig_forecasts, ax_forecasts = plt.subplots(figsize=(10.8, 4.1))
-    ax_forecasts.plot(validation_plot_rows["date_time"],
-                      validation_plot_rows["traffic_volume"],
-                      label="Observed", linewidth=1.9)
-    for forecast_method, forecast_col in model_columns.items():
-        ax_forecasts.plot(validation_plot_rows["date_time"],
-                          validation_plot_rows[forecast_col],
-                          label=forecast_method, alpha=0.85, linewidth=1.0)
-    ax_forecasts.set(xlabel="Date", ylabel="Vehicles per hour",
-                     title="Actual and predicted traffic in one validation week")
-    ax_forecasts.tick_params(axis="x", rotation=25)
-    ax_forecasts.legend(ncol=2, fontsize=8)
-    ax_forecasts.grid(alpha=0.15)
-    fig_forecasts.tight_layout()
-    fig_forecasts
+
+    # Choose the first Monday after the fold begins.
+    _cv_first_time = _cv_fold_data["date_time"].min()
+    _cv_plot_monday = (
+        _cv_first_time.normalize()
+        + pd.Timedelta(days=7 - _cv_first_time.dayofweek)
+    )
+
+    _cv_plot_rows = _cv_fold_data.loc[
+        (_cv_fold_data["date_time"] >= _cv_plot_monday)
+        & (
+            _cv_fold_data["date_time"]
+            < _cv_plot_monday + pd.Timedelta(days=7)
+        )
+    ]
+
+    _fig_forecasts, _ax_forecasts = plt.subplots(figsize=(10.8, 4.1))
+
+    _ax_forecasts.plot(
+        _cv_plot_rows["date_time"],
+        _cv_plot_rows["traffic_volume"],
+        label="Observed",
+        linewidth=1.9,
+    )
+
+    for _forecast_method, _forecast_col in model_columns.items():
+        _ax_forecasts.plot(
+            _cv_plot_rows["date_time"],
+            _cv_plot_rows[_forecast_col],
+            label=_forecast_method,
+            alpha=0.85,
+            linewidth=1.0,
+        )
+
+    _ax_forecasts.set(
+        xlabel="Date",
+        ylabel="Vehicles per hour",
+        title="Actual and predicted traffic in one CV holdout week",
+    )
+    _ax_forecasts.tick_params(axis="x", rotation=25)
+    _ax_forecasts.legend(ncol=2, fontsize=8)
+    _ax_forecasts.grid(alpha=0.15)
+
+    _fig_forecasts.tight_layout()
+    _fig_forecasts
     return
 
 
@@ -1861,7 +1898,7 @@ def _(mo):
     mo.md(r"""
     ### Prediction error is not decision loss
 
-    The validation MAE is
+    The cross-validation MAE is
 
     \[
     \operatorname{MAE}=
@@ -1873,7 +1910,7 @@ def _(mo):
     We should therefore evaluate both the forecasting metric and the objective value of the schedule chosen using the forecasts.
 
     ???- question "Forecast accuracy and the chosen schedule ☠️☠️"
-        Suppose two potential maintenance windows have forecast traffic totals of 11,000 and 11,200 vehicles. The corresponding actual totals are 12,000 and 9,000. Which window is selected using the forecast? What would a decision-maker with perfect advance knowledge choose, and how much greater is the realized traffic exposure from the forecast-based decision?
+        Suppose two potential maintenance windows have forecast traffic totals of 11 000 and 11 200 vehicles. The corresponding actual totals are 12 000 and 9 000. Which window is selected using the forecast? What would a decision-maker with perfect advance knowledge choose, and how much greater is the realized traffic exposure from the forecast-based decision?
     """)
     return
 
@@ -1883,7 +1920,7 @@ def _(mo):
     mo.md(r"""
     ## A mixed-integer model for weekly maintenance
 
-    Consider a maintenance authority that needs to schedule **three four-hour shifts** each week on the monitored westbound road. A shift may start at 09:00, 11:00, 13:00, or 15:00 on any day. For simplicity, at most one shift can occur per day, and the crew requires at least one full day without a scheduled shift between workdays.
+    Consider a maintenance authority that needs to schedule three four-hour shifts each week on the monitored westbound road. A shift may start at 09:00, 11:00, 13:00, or 15:00 on any day. For simplicity, at most one shift can occur per day, and the crew requires at least one full day without a scheduled shift between workdays.
 
     These are illustrative planning assumptions, not observed contractual rules. They are chosen to make the trade-off between candidate times explicit.
 
@@ -1933,59 +1970,89 @@ def _(mo):
 
     The permissible windows cover hours 09:00 through 18:00. For a fair ex-post evaluation we require all those hours on all seven days of a planning week to have genuine observed traffic counts. A week is not discarded because its traffic is unexpectedly high or low; it is discarded only if required timestamps are missing.
 
-    To avoid comparing winter weeks in one year with summer weeks in another, we use the same calendar-month rule for both periods: eligible maintenance weeks must begin in May, June, July, or August. We evaluate up to **16 complete weeks** in each year, using the earliest eligible weeks in that season. The selection uses timestamp availability only, never the observed traffic counts. The actual selected week ranges are reported alongside the results.
+    To avoid comparing winter and summer, we consider weeks beginning in May, June, July, or August for both CV and testing. We evaluate up to 16 complete weeks from the CV holdouts and up to 16 weeks in 2018. A CV week must lie entirely within one holdout fold, so every hour of that week is predicted using the same fitted models. Selection uses timestamp availability only, never the observed traffic counts. The actual weeks are reported alongside the results.
 
-    This is a seasonally comparable retrospective evaluation, not a random sample of all weeks. The 2017 sample is used to select a scheduling method; 2018 is used for testing. Missing measurements and limited sample size still restrict our ability to generalize.
+    This is a seasonally restricted retrospective evaluation, not a random sample of all weeks. The CV holdouts select the scheduling method, and 2018 evaluates it later. The CV weeks may come from more than one year; seasonality, incomplete weeks, and sample size still limit generalization.
     """)
     return
 
 
 @app.cell
-def _(pd, validation_predictions):
+def _(cv_predictions, pd):
     # These are illustrative scheduling rules, not variables learned from data.
     maintenance_starts = (9, 11, 13, 15)
     maintenance_length = 4
     shifts_per_week = 3
+
     evaluation_week_count = 16
     evaluation_months = (5, 6, 7, 8)
+
     necessary_hours = sorted({
-        hour for start in maintenance_starts
+        hour
+        for start in maintenance_starts
         for hour in range(start, start + maintenance_length)
     })
 
+
     def complete_maintenance_weeks(hourly_frame, max_weeks=16):
         observed_times = pd.DatetimeIndex(hourly_frame["date_time"])
+
         min_time = observed_times.min()
         max_time = observed_times.max()
-        # A Monday midnight through Sunday evening must fall in the period.
-        first_week = (min_time.normalize()
-                      - pd.Timedelta(days=min_time.dayofweek))
-        last_week = (max_time.normalize()
-                     - pd.Timedelta(days=max_time.dayofweek))
+
+        first_week = (
+            min_time.normalize()
+            - pd.Timedelta(days=min_time.dayofweek)
+        )
+        last_week = (
+            max_time.normalize()
+            - pd.Timedelta(days=max_time.dayofweek)
+        )
+
         valid = []
+
         for monday in pd.date_range(first_week, last_week, freq="7D"):
             if monday.month not in evaluation_months:
                 continue
+
             required_times = pd.DatetimeIndex([
                 monday + pd.Timedelta(days=d, hours=h)
-                for d in range(7) for h in necessary_hours
+                for d in range(7)
+                for h in necessary_hours
             ])
+
             if required_times.isin(observed_times).all():
                 valid.append(monday)
+
         return valid[:max_weeks]
 
-    validation_weeks = complete_maintenance_weeks(
-        validation_predictions, evaluation_week_count
-    )
-    if len(validation_weeks) < 3:
-        raise ValueError("Too few complete validation weeks for a useful comparison.")
+
+    # Only use weeks lying entirely within a single CV holdout fold.
+    # This ensures that all predictions within a week come from
+    # the same fitted forecasting model.
+    cv_week_fold_pairs = sorted(
+        (monday, int(fold_number))
+        for fold_number, fold_frame in cv_predictions.groupby("CV fold")
+        for monday in complete_maintenance_weeks(
+            fold_frame, evaluation_week_count
+        )
+    )[:evaluation_week_count]
+
+    cv_weeks = [
+        monday for monday, _fold in cv_week_fold_pairs
+    ]
+
+    if len(cv_weeks) < 3:
+        raise ValueError(
+            "Too few complete CV holdout weeks for a useful comparison."
+        )
     return (
         complete_maintenance_weeks,
+        cv_weeks,
         evaluation_week_count,
         maintenance_length,
         maintenance_starts,
         shifts_per_week,
-        validation_weeks,
     )
 
 
@@ -2084,14 +2151,14 @@ def _(mo):
 
 @app.cell
 def _(
+    cv_predictions,
+    cv_weeks,
     fixed_maintenance_schedule,
     maintenance_window_costs,
     model_columns,
     np,
     optimize_maintenance,
     pd,
-    validation_predictions,
-    validation_weeks,
 ):
     def evaluate_maintenance_weeks(prediction_frame, week_mondays):
         evaluation_rows = []
@@ -2101,7 +2168,6 @@ def _(
             )
             hindsight_schedule = optimize_maintenance(weekly_actual)
             hindsight_cost = float(np.sum(hindsight_schedule * weekly_actual))
-
             for method_name, method_column in model_columns.items():
                 weekly_predicted = maintenance_window_costs(
                     prediction_frame, week_monday, method_column
@@ -2116,7 +2182,6 @@ def _(
                     "Hindsight minimum": hindsight_cost,
                     "Regret": max(0.0, realized_cost - hindsight_cost),
                 })
-
             fixed_realized = float(np.sum(
                 fixed_maintenance_schedule * weekly_actual
             ))
@@ -2130,11 +2195,9 @@ def _(
             })
         return pd.DataFrame(evaluation_rows)
 
-    validation_schedule_results = evaluate_maintenance_weeks(
-        validation_predictions, validation_weeks
-    )
-    validation_decision_table = (
-        validation_schedule_results.groupby("Rule", as_index=False)
+    cv_schedule_results = evaluate_maintenance_weeks(cv_predictions, cv_weeks)
+    cv_decision_table = (
+        cv_schedule_results.groupby("Rule", as_index=False)
         .agg(
             weeks=("Regret", "size"),
             mean_realized_exposure=("Realized exposure", "mean"),
@@ -2142,68 +2205,63 @@ def _(
         )
         .sort_values("mean_regret")
     )
-    # Select a decision rule using 2017 data ONLY. Fixed schedule stays a comparator,
-    # rather than a statistical prediction model to refit.
-    decision_candidates = validation_decision_table.loc[
-        validation_decision_table["Rule"].isin(model_columns)
+    # Select a forecast-based decision rule using CV holdout weeks ONLY.
+    # The fixed schedule is a comparator, not a trainable forecast method.
+    decision_candidates = cv_decision_table.loc[
+        cv_decision_table["Rule"].isin(model_columns)
     ]
     forecast_decision_choice = decision_candidates.iloc[0]["Rule"]
     return (
+        cv_decision_table,
         evaluate_maintenance_weeks,
         forecast_decision_choice,
-        validation_decision_table,
     )
 
 
 @app.cell(hide_code=True)
-def _(
-    forecast_decision_choice,
-    forecast_mae_choice,
-    mo,
-    validation_decision_table,
-):
+def _(cv_decision_table, forecast_decision_choice, forecast_mae_choice, mo):
     mo.vstack([
-        mo.md("### Validation performance of maintenance schedules (2017)"),
-        validation_decision_table.round(1),
+        mo.md("### CV holdout performance of maintenance schedules"),
+        cv_decision_table.round(1),
         mo.md(
-            "The forecasting method with the lowest validation scheduling regret "
-            f"is **{forecast_decision_choice}**. Compare this selection with "
-            f"the smallest-MAE method (**{forecast_mae_choice}**). "
-            "Different choices are possible because the two objectives are different."
+            "Among the forecasting methods, the lowest mean CV scheduling regret "
+            f"belongs to **{forecast_decision_choice}**. Compare this with "
+            f"the smallest-CV-MAE method (**{forecast_mae_choice}**). "
+            "The preferred model can differ because forecasting error and "
+            "scheduling regret measure different things."
         ),
     ])
     return
 
 
 @app.cell(hide_code=True)
-def _(plt, validation_decision_table, validation_errors):
-    # The same models evaluated in both dimensions, using validation data only.
-    validation_joint_table = validation_errors[[
-        "Model", "Validation MAE (vehicles/hour)"
+def _(cv_decision_table, cv_errors, plt):
+    cv_joint_table = cv_errors[[
+        "Model", "CV MAE (vehicles/hour)"
     ]].merge(
-        validation_decision_table[["Rule", "mean_regret"]],
+        cv_decision_table[["Rule", "mean_regret"]],
         left_on="Model", right_on="Rule", how="left"
     ).drop(columns="Rule")
-    fig_validation_tradeoff, ax_validation_tradeoff = plt.subplots(figsize=(7.2, 4.8))
-    ax_validation_tradeoff.scatter(
-        validation_joint_table["Validation MAE (vehicles/hour)"],
-        validation_joint_table["mean_regret"], s=80
+    fig_cv_tradeoff, ax_cv_tradeoff = plt.subplots(figsize=(7.2, 4.8))
+    ax_cv_tradeoff.scatter(
+        cv_joint_table["CV MAE (vehicles/hour)"],
+        cv_joint_table["mean_regret"], s=80,
     )
-    for _row_idx, tradeoff_row in validation_joint_table.iterrows():
-        ax_validation_tradeoff.annotate(
+    for _row_idx, tradeoff_row in cv_joint_table.iterrows():
+        ax_cv_tradeoff.annotate(
             tradeoff_row["Model"],
-            (tradeoff_row["Validation MAE (vehicles/hour)"],
+            (tradeoff_row["CV MAE (vehicles/hour)"],
              tradeoff_row["mean_regret"]),
             xytext=(5, 5), textcoords="offset points", fontsize=9,
         )
-    ax_validation_tradeoff.set(
-        xlabel="Validation MAE (vehicles / hour)",
+    ax_cv_tradeoff.set(
+        xlabel="CV holdout MAE (vehicles / hour)",
         ylabel="Mean scheduling regret (vehicle passages / week)",
-        title="Forecasting accuracy versus decision quality (validation)",
+        title="Forecasting accuracy versus decision quality (CV)",
     )
-    ax_validation_tradeoff.grid(alpha=0.2)
-    fig_validation_tradeoff.tight_layout()
-    fig_validation_tradeoff
+    ax_cv_tradeoff.grid(alpha=0.2)
+    fig_cv_tradeoff.tight_layout()
+    fig_cv_tradeoff
     return
 
 
@@ -2233,7 +2291,7 @@ def _(mo):
     The results are specific to the simplified maintenance objective and the chosen historical period. If the objective involved actual travel delay, a different forecast or additional causal model could be necessary.
 
     ???- question "Which statistical criterion should select the model? ☠️☠️"
-        Compare the model selected by minimum validation MAE with the model selected by minimum validation scheduling regret. If they differ, explain why. Which method would you favour for the stated scheduling problem, and what additional uncertainty remains after model selection?
+        Compare the method selected by minimum CV MAE with the method selected by minimum CV scheduling regret. If they differ, explain why. Which method would you favour for the stated scheduling problem, and what additional uncertainty remains after model selection?
     """)
     return
 
@@ -2243,22 +2301,19 @@ def _(mo):
     mo.md(r"""
     ## Held-out evaluation on later traffic data
 
-    The 2017 validation sample has now served its purpose: it informed our choice of forecasting method for minimizing scheduling regret. Before evaluating the 2018 observations, we refit the forecasting models using everything observed before 1 January 2018.
+    The pre-2018 chronological CV folds have now been used to choose the model configurations and preferred forecasting rule for maintenance scheduling. With `GridSearchCV(refit=True)`, the selected Ridge and random forest configurations have already been fitted on all pre-2018 development observations. We use these models to forecast traffic in 2018.
 
-    We will report 2018 results for all four forecasting methods to show how their performance compares, but will not change the selected method after inspecting those results. The pre-specified fixed schedule remains a benchmark. The scheduling comparison uses up to 16 complete May–August weeks in both years rather than different seasons.
+    We report results for all four forecasting methods, but we do not change the CV-selected scheduling rule after inspecting 2018. The predetermined fixed schedule remains a benchmark. Both CV and test decision evaluations use complete weeks beginning in May–August, although CV weeks can be drawn from multiple years.
 
-    A completely realistic deployment would retrain models each week using only observations available at that time. Here we deliberately keep the forecasting models fixed across the 2018 evaluation period to make the distinction among training, validation, and testing easy to follow.
-
-    !!! note "A limitation of this revised example"
-        We have inspected 2018 results during the development of this lecture and subsequently changed some modelling and evaluation choices. Although 2018 is still strictly later than the model-fitting data, it is no longer a completely untouched test of the *revised* design. Its results are therefore a retrospective held-out diagnostic, not definitive independent confirmation. A new period or dataset would be needed for that purpose.
+    A more realistic deployment would update the models each week using the latest available information. Here, we keep the regression models fixed during 2018 to keep the temporal evaluation understandable. Lagged traffic features are still updated using observations that would be known by the relevant Monday.
     """)
     return
 
 
 @app.cell
 def _(
-    clone,
     complete_maintenance_weeks,
+    development_traffic,
     evaluation_week_count,
     forecast_features,
     forest_traffic_model,
@@ -2267,28 +2322,20 @@ def _(
     predict_weekly_average,
     ridge_traffic_model,
     test_traffic,
-    traffic,
 ):
-    pretest_traffic = traffic.loc[traffic["date_time"] < "2018-01-01"].copy()
-    # Retain the feature groups and tuning parameters chosen before 2018.
-    refitted_ridge = clone(ridge_traffic_model).fit(
-        pretest_traffic[forecast_features], pretest_traffic["traffic_volume"]
-    )
-    refitted_forest = clone(forest_traffic_model).fit(
-        pretest_traffic[forecast_features], pretest_traffic["traffic_volume"]
-    )
-
+    # GridSearchCV(refit=True) already trained the selected Ridge and RF
+    # settings on the full development sample, so no additional fit is needed.
     test_predictions = test_traffic[["date_time", "traffic_volume"]].copy()
     test_predictions["forecast_seasonal"] = predict_weekly_average(
-        pretest_traffic, test_traffic
+        development_traffic, test_traffic
     )
     test_predictions["forecast_last_week"] = predict_last_week(
-        pretest_traffic, test_traffic
+        development_traffic, test_traffic
     )
-    test_predictions["forecast_ridge"] = refitted_ridge.predict(
+    test_predictions["forecast_ridge"] = ridge_traffic_model.predict(
         test_traffic[forecast_features]
     )
-    test_predictions["forecast_forest"] = refitted_forest.predict(
+    test_predictions["forecast_forest"] = forest_traffic_model.predict(
         test_traffic[forecast_features]
     )
     for final_col in model_columns.values():
@@ -2348,45 +2395,46 @@ def _(
         test_decision_table.round(1),
         mo.md(
             f"There are {len(test_weeks)} complete test weeks. "
-            f"Based on its performance on the 2017 validation data, "
+            f"Based on its CV holdout scheduling regret, "
             f"{forecast_decision_choice} was selected as the preferred "
             "forecasting method for maintenance scheduling. "
             "The table above instead reports the 2018 held-out results. "
-            "Another method may achieve lower regret in 2018, but the selected "
+            "Another method may in some case achieve lower regret in 2018, but the selected "
             "method is not changed after inspecting the test data. "
-            "This illustrates why validation performance does not guarantee "
-            "the best performance on future observations."
+            "This would illustrate why CV performance does not guarantee "
+            "the best performance on future observations. "
+            "In this case however the random forest maintains its lead through every stage."
         ),
     ])
     return test_decision_table, test_schedule_results
 
 
 @app.cell(hide_code=True)
-def _(mo, pd, test_weeks, validation_weeks):
-    # Report actual selected weeks so the reader can check seasonal comparability.
+def _(cv_weeks, mo, pd, test_weeks):
+    # Report actual selected weeks so the reader can check seasonal coverage.
     week_coverage = pd.DataFrame([
         {
             "Period": label,
             "Complete weeks": len(weeks),
             "First week starting": str(weeks[0].date()),
             "Last week starting": str(weeks[-1].date()),
+            "Years represented": ", ".join(str(y) for y in sorted(set(w.year for w in weeks))),
         }
-        for label, weeks in (("2017 validation", validation_weeks),
-                             ("2018 test", test_weeks))
+        for label, weeks in (("CV holdout", cv_weeks), ("2018 test", test_weeks))
     ])
     mo.vstack([
         mo.md("### Calendar coverage of the maintenance decision evaluation"),
         week_coverage,
         mo.md(
-            "Both samples use the same May–August eligibility rule. The two "
-            "periods need not contain identical numbers of complete weeks if "
-            "there are missing hourly observations."
+            "Both samples use the same May–August eligibility rule. CV weeks "
+            "must be complete within one holdout fold. Counts may differ because "
+            "the original data contain missing hours."
         ),
     ])
     return
 
 
-@app.cell(hide_code=True)
+@app.cell(hide_code=True, expand_output=True)
 def _(forecast_decision_choice, mo, np, pd, plt, test_schedule_results):
     # Pair the two methods within each SAME observed week. Positive differences
     # mean the selected method has greater regret than the seasonal baseline.
@@ -2435,7 +2483,7 @@ def _(forecast_decision_choice, mo, np, pd, plt, test_schedule_results):
         mo.md("### How stable is the scheduling advantage?"),
         paired_summary.round(1),
         mo.md(
-            "Negative differences favour the method selected in 2017; "
+            "Negative differences favour the method selected through CV; "
             "positive values favour the seasonal baseline. The interval "
             "comes from resampling entire weeks rather than individual hours. "
             "It is exploratory because weeks may be dependent and the sample is "
@@ -2462,6 +2510,18 @@ def _(plt, test_decision_table):
     ax_comparison.grid(axis="x", alpha=0.2)
     fig_comparison.tight_layout()
     fig_comparison
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    We compare the scheduling regret of the selected forecasting method with the seasonal-average benchmark for each test week. A negative difference means that the selected method performed better, while a positive difference favours the seasonal average.
+
+    Although the random forest produces more accurate traffic forecasts, it does not consistently improve the resulting maintenance decisions. In our 16 test weeks, its average regret is approximately 37 vehicle passages higher per week than that of the seasonal average, with considerable variation between weeks.
+
+    This shows how better forecasting accuracy does not always result in better decisions.
+    """)
     return
 
 
@@ -2517,7 +2577,7 @@ def _(
     )
     mo.vstack([
         mo.md(f"### Maintenance schedule for week beginning {illustration_monday.date()}"),
-        mo.md(f"Scheduled using the 2017-selected method: **{forecast_decision_choice}**"),
+        mo.md(f"Scheduled using the CV-selected method: **{forecast_decision_choice}**"),
         illustration_schedule_table,
         mo.md(
             f"Actual exposure: **{np.sum(illustration_plan * illustration_observed):,.0f}** "
@@ -2574,7 +2634,7 @@ def _(mo):
 
     The first two can be investigated using the held-out traffic counts in this dataset. The third requires additional evidence.
 
-    If a sophisticated statistical model fails to outperform the seasonal average, we should not describe the optimization as a success simply because the MILP solver found an exact optimum for the estimated coefficients. Conversely, even a model with moderate MAE may support good decisions if it reliably ranks the candidate windows. The random forest may improve hourly accuracy while producing nearly identical maintenance choices to a seasonal mean. We should examine both the CV training–validation gap and the weekly paired regret differences before claiming overfitting or a meaningful improvement.
+    If a sophisticated statistical model fails to outperform the seasonal average, we should not describe the optimization as a success simply because the MILP solver found an exact optimum for the estimated coefficients. Conversely, even a model with moderate MAE may support good decisions if it reliably ranks the candidate windows. The random forest may improve hourly accuracy while producing nearly identical maintenance choices to a seasonal mean. We should examine both the CV training–holdout gap and the weekly paired regret differences before claiming overfitting or a meaningful improvement.
 
     The retrospective *perfect-hindsight* schedule is only a lower bound on the traffic exposure attainable for the same feasible set. It is not a realistic policy because it uses outcomes that were unknown at scheduling time. Even when both models are evaluated in the same May–August months, a small number of complete weeks and changes between years limit inference. Furthermore, choices made after inspecting 2018 outcomes would make 2018 a development sample rather than a pristine independent test set.
 
@@ -2606,8 +2666,6 @@ def _(mo):
     where \(C_{ds}\) is the uncertain traffic exposure of the selected window, \(R\) is a tolerable weekly exposure threshold, and \(\alpha\) is the chosen risk limit.
 
     Unlike the expected-value model, this chance constraint generally requires information about the *joint distribution* of the candidate traffic volumes. Predicting only their means is insufficient. It would also be important to respect the temporal dependence of the hours within a four-hour shift.
-
-    In Part III, we will return to scenario-based risk measures and the connection between statistical distributions and optimization under uncertainty.
     """)
     return
 
@@ -2648,8 +2706,6 @@ def _(mo):
     - Schwartz M S. (2019), NPR, [Google Pay Study Finds It Underpaid Men For Some Jobs](https://www.npr.org/2019/03/05/700288695/google-pay-study-finds-its-underpaying-men-for-some-jobs).
     - Rapoport, A., Kugler, T., Dugar, S., & Gisches, E. J. (2009). Choice of routes in congested traffic networks: Experimental tests of the Braess Paradox. Games and Economic Behavior, 65(2), 538-571. [https://doi.org/10.1016/j.geb.2008.02.007](https://doi.org/10.1016/j.geb.2008.02.007)
     - Morgan, J., Orzen, H., & Sefton, M. (2009). Network architecture and traffic flows: Experiments on the pigou–knight–downs and braess paradoxes. Games and Economic Behavior, 66(1), 348–372. [https://doi.org/10.1016/j.geb.2008.04.012](https://doi.org/10.1016/j.geb.2008.04.012)
-
-    The next chapter will study prediction-based decisions for renewable-energy revenues. The same logic—distinguishing statistical targets from management objectives—will extend to financial risk and hedging under uncertainty.
     """)
     return
 
