@@ -64,6 +64,7 @@ toc:
   - file: content/Probability Theory and Mathematical Preliminaries.py
   - file: content/Inventory Models.py
   - file: content/Queue Theory.py
+  - file: content/Data Driven Decision Making Part I.py
 
 bibliography:
   - library.bib
