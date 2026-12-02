@@ -42,7 +42,7 @@ dependencies:
 precompute:
   enabled: true
   max_values_per_widget: 50
-  max_combinations_per_page: 500
+  max_combinations_per_page: 1000
   max_seconds_per_page: 600
   max_bytes_per_page: 50000000
 
@@ -65,6 +65,7 @@ toc:
   - file: content/Inventory Models.py
   - file: content/Queue Theory.py
   - file: content/Data Driven Decision Making Part I.py
+  - file: content/Data Driven Decision Making Part II.py
 
 bibliography:
   - library.bib

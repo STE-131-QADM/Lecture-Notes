@@ -201,7 +201,9 @@ def _(mo):
 
         Compute the variance and standard deviation of the profit when ordering 60 newspapers. What do these results tell us about the uncertainty associated with the optimal decision?
 
-        *Hint:* Recall that the variance of a random variable \(X\) can be calculated using
+        /// details | Hint 💡
+
+        Recall that the variance of a random variable \(X\) can be calculated using
 
         \[
             \operatorname{Var}(X)=\mathbb E[X^2]-\mathbb E[X]^2.
@@ -212,6 +214,7 @@ def _(mo):
         \[
             \pi(60,D)=5\min\{60,D\}-120.
         \]
+        ///
     """)
     return
 
@@ -1443,7 +1446,10 @@ def _(mo):
         3. Compare your result with the original probability. What does this tell us about the usefulness of the assessment for targeting conservation measures?
         4. Compute what the false positive rate would need to be to achieve 95% probability of high runoff risk given positive assesment.
 
-        *Hint:* Let \(H\) denote the event that a field has high runoff risk and \(+\) the event that the assessment is positive. You can calculate \(\mathbb P(+)\) using the law of total probability.
+        /// details | Hint 💡
+
+        Let \(H\) denote the event that a field has high runoff risk and \(+\) the event that the assessment is positive. You can calculate \(\mathbb P(+)\) using the law of total probability.
+        ///
 
     ???- question "Extension: Using the assessment to make a decision ☠️☠️☠️"
 

@@ -1004,8 +1004,6 @@ def _(mo):
 
         Use the stationary probabilities and the expression for $L$ derived above.
 
-        **Hint:** Recall that the number of customers in the system is the sum of the number waiting and the number receiving service. What is the probability that the server is busy?
-
         When applying Little's law, remember that the effective arrival rate is $\lambda_a=\lambda(1-P_K)$, rather than $\lambda$.
 
         Verify that your results satisfy
@@ -1013,6 +1011,11 @@ def _(mo):
         $$
         W=W_Q+\frac{1}{\mu}.
         $$
+
+        /// details | Hint 💡
+
+        Recall that the number of customers in the system is the sum of the number waiting and the number receiving service. What is the probability that the server is busy?
+        ///
     """)
     return
 

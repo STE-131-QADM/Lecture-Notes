@@ -564,7 +564,8 @@ def _(mo):
 
         Show that the objective values match. Why does this establish that the proposed import plan is optimal?
 
-    ???- info "Deriving lower bounds"
+    ??? info "Deriving lower bounds"
+
         Let \(x_S,x_E\) be any feasible import plan and
         \(\lambda,\mu_S,\mu_E\) any feasible dual solution.
         From the dual constraints,
