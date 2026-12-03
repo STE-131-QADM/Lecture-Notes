@@ -215,8 +215,8 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    shortfall_cost = mo.ui.slider(10, 100, step=15, value=55, label="Shortfall cost a (€/MWh)", show_value=True)
-    surplus_cost = mo.ui.slider(10, 100, step=15, value=55, label="Surplus cost b (€/MWh)", show_value=True)
+    shortfall_cost = mo.ui.slider(10, 100, step=15, value=55, label=r"Shortfall cost $a$ (€/MWh)", show_value=True)
+    surplus_cost = mo.ui.slider(10, 100, step=15, value=55, label=r"Surplus cost $b$ (€/MWh)", show_value=True)
     mo.vstack([shortfall_cost, surplus_cost])
     return shortfall_cost, surplus_cost
 
@@ -270,24 +270,50 @@ def _(mo):
     mo.md(r"""
     ### Deriving the optimal decision
 
-    The optimal commitment minimizes expected cost given the available information. If the conditional CDF is continuous, a small increase in \(q\) increases the loss at rate \(a\) when \(W<q\), and decreases it at rate \(b\) when \(W>q\). Consequently,
+    The optimal commitment minimizes the expected loss given the available information. To derive the optimal commitment, let us first consider how the loss changes with $q$ for a fixed realization of generation $W=w$.
+
+    - When $w<q$, increasing the commitment increases the shortfall and hence increases the loss at rate $a$.
+    - When $w>q$, increasing the commitment reduces the surplus and hence decreases the loss at rate $b$.
+
+    Thus,
+
+    \[
+        \frac{\partial L(q,w)}{\partial q}
+        =
+        \begin{cases}
+            a, & w<q,\\
+            -b, & w>q.
+        \end{cases}
+    \]
+
+    The loss function is not differentiable at $w=q$. However, if the conditional CDF is continuous, then $\mathbb P(W=q\mid Z=z)=0$. Since the slopes of the loss function are also bounded, we can interchange differentiation and expectation. Assuming the expected loss is finite, we obtain
 
     \[
         \begin{aligned}
             \frac{\partial}{\partial q}\mathbb E[L(q,W)\mid Z=z]
-            &= aF_{W\mid Z=z}(q)-b(1-F_{W\mid Z=z}(q))\\
-            &= (a+b)F_{W\mid Z=z}(q)-b.
+            &=\mathbb E\left[\frac{\partial L(q,W)}{\partial q}\mid Z=z\right]\\
+            &=a\mathbb P(W<q\mid Z=z)-b\mathbb P(W>q\mid Z=z)\\
+            &=aF_{W\mid Z=z}(q)-b(1-F_{W\mid Z=z}(q))\\
+            &=(a+b)F_{W\mid Z=z}(q)-b.
         \end{aligned}
     \]
 
-    Since the CDF is nondecreasing, the derivative of the expected loss is also nondecreasing, and hence the expected loss is convex in \(q\). Setting its derivative to zero yields
+    In other words, the derivative of the expected loss is a probability-weighted average of the two slopes of the loss function. At the optimal commitment, the expected marginal cost of increasing a shortfall should balance the expected marginal benefit of reducing a surplus.
+
+    Setting the derivative equal to zero gives
 
     \[
         F_{W\mid Z=z}(q)=\frac{b}{a+b}.
     \]
 
     We can state this result more generally without assuming that the conditional distribution is continuous.
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     !!! proposition "Optimal decision under asymmetric linear loss"
 
         Suppose that \(\mathbb E[|Y|\mid Z=z]<\infty\) and \(a,b>0\). An optimal decision for
@@ -318,7 +344,13 @@ def _(mo):
         with electricity generation, its quantiles are already nonnegative.
 
     Notice that the newsvendor problem presented in the [Probability Theory and Mathematical Preliminaries](https://ste-131-qadm.github.io/Lecture-Notes/Probability%20Theory%20and%20Mathematical%20Preliminaries/) chapter is a special case of this problem. Although we originally formulated the newsvendor problem as a profit-maximization problem, we can equivalently formulate it as a minimization problem by considering the profit lost due to ordering too many or too few newspapers.
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ???- question "Revisiting the newsvendor problem ☠️☠️"
 
         Recall that in the newsvendor example we assumed that \(D\sim\mathcal U(0,100)\), the purchasing cost was \(c=2\) €, and the selling price was \(p=5\) €.
@@ -341,8 +373,14 @@ def _(mo):
         \]
 
         ///
+    """)
+    return
 
-    The proposition also applies to discrete distributions. More generally, an unconstrained decision \(q\) is optimal if
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    The proposition also applies to discrete distributions, such as the distribution presented in the previous example of wind power generation. More generally, an unconstrained decision \(q\) is optimal if
 
     \[
         \mathbb P(Y<q\mid Z=z)
@@ -358,7 +396,7 @@ def _(mo):
 
     ???- question "An agricultural delivery contract ☠️☠️"
 
-        A farmer must decide how many tonnes of grain to commit to delivering before the harvest is known. Under-delivery costs €80 per tonne of shortfall, while uncommitted surplus costs €20 per tonne.
+        A farmer must decide how many tonnes of grain to commit to delivering before the harvest is known. Under-delivery costs 80€ per tonne of shortfall, while uncommitted surplus costs 20€ per tonne.
 
         1. Which quantile of the harvest distribution should the farmer estimate?
         2. What happens to the critical fractile and the optimal quantity if the shortfall cost doubles?
@@ -421,6 +459,18 @@ def _(mo):
         \]
 
     Why? An optimal decision-maker who observes $Z$ could always ignore it and choose the decision attaining $V_0$. An optimal decision-maker who knows $Y$ can do at least as well as any decision made with imperfect information. Neither statement means that an *estimated* decision rule will necessarily perform better in new observations.
+
+    ???- question "Order of optimization and expectation ☠️"
+
+        Explain in your own words the difference in interpretation between the two expressions
+
+        \[
+            \mathbb E\left[\min_{x\in\mathcal F}L(x,Y)\right]
+            \quad\text{and}\quad
+            \min_{x\in\mathcal F}\mathbb E[L(x,Y)].
+        \]
+
+        In particular, when is the decision made relative to observing the realization of $Y$ in each case? Which of the two expressions is necessarily smaller than or equal to the other, and why?
     """)
     return
 
@@ -430,7 +480,7 @@ def _(mo):
     mo.md(r"""
     ### Example: should we purchase a wind forecast?
 
-    Return to our two possible generation outcomes, 20 and 80 MWh, each occurring with probability 0.5. We assume $a=60$ and $b=40$ €/MWh. A weather service provides a low or high wind forecast, each with probability 0.5. The corresponding conditional probabilities are given below.
+    Return to our two possible generation outcomes, 20 and 80 MWh, each occurring with probability 0.5. We assume $a=60$ and $b=40$ €/MWh. A weather service provides a low or high wind forecast, each with probability 0.5. The corresponding conditional probabilities are the same as in the previous example and given again below.
 
     | Forecast | $\mathbb P(W=20\mid Z)$ | $\mathbb P(W=80\mid Z)$ | Optimal $q$ (MWh) | Conditional expected cost (€) |
     |---|---:|---:|---:|---:|
@@ -503,7 +553,7 @@ def _(mo):
 
     This is called linear quantile regression. The linear specification is an approximation, not an assumption required for the earlier optimal-quantile result. For our case study $z_i$ will simply be a published wind generation forecast, and $y_i$ actual generation. At the economically relevant quantile level, fitting this model amounts to finding a linear commitment rule with a small historical deviation cost.
 
-    ???- note "Connection to linear optimization"
+    ??? note "Connection to linear optimization"
         Introduce nonnegative residual variables $u_i,v_i$ such that $y_i-\beta_0-z_i^\top\beta=u_i-v_i$. Quantile regression can be formulated as the linear programme
 
         \[
@@ -530,6 +580,7 @@ def _(mo):
     The DK1 bidding area covers western Denmark. We use its onshore wind generation and matching published forecasts, together with the area's observed spot and balancing prices. Onshore generation is aggregated over the bidding zone; for illustration, we model a small hypothetical portfolio with 1% of both the reported production and forecast. This rescaling changes the monetary amounts but not the percentage comparisons. It does not represent an identified wind farm or its forecast errors.
 
     !!! warning "What information would actually have been available?"
+
         The repository explicitly warns that its ENTSO-E day-ahead forecast series may be published after 18:00 on the preceding day and can be revised later. Nord Pool's day-ahead auction closes around noon Central European time. Consequently, these archived forecasts cannot be assumed to have been available at the auction's gate closure. Even availability by an evening decision deadline cannot be established from the delivery timestamps alone.
 
         We study a hypothetical next-day commitment made using the archived forecast, assuming that the forecast is available before delivery. This is a retrospective information-value experiment, not an implementable day-ahead bidding backtest. A real operational study requires an issue-time or vintage archive and a decision deadline. Observed spot and balancing prices should be used only for the final retrospective diagnostic, never to choose the commitments.
@@ -563,7 +614,6 @@ def _(Path, pd):
 
 @app.cell
 def _(np, pd, raw_wind):
-    # The source documentation gives hourly generation in MWh and prices in €/MWh.
     _names = {
         "TimeUTC": "time", "DK1_won_real": "actual", "DK1_won_da": "forecast",
         "SpotPriceEUR": "spot", "BalancingPowerPriceUpEUR": "up_price",
@@ -572,9 +622,11 @@ def _(np, pd, raw_wind):
     _raw = raw_wind.copy()
     _raw.columns = _raw.columns.str.strip()
     _missing = set(_names) - set(_raw.columns)
+    # Make sure all of the necessary columns are included
     if _missing:
         raise ValueError(f"Missing documented source columns: {sorted(_missing)}")
     wind = _raw[list(_names)].rename(columns=_names)
+    # Change types and drop rows with missing values
     wind["time"] = pd.to_datetime(wind["time"], utc=True, errors="raise", dayfirst=True)
     wind = wind.dropna(subset=["time"])
     for _col in ["actual", "forecast", "spot", "up_price", "down_price"]:
@@ -586,9 +638,8 @@ def _(np, pd, raw_wind):
         raise ValueError("Expected hourly delivery timestamps.")
     portfolio_share = 0.01
     wind[["actual", "forecast"]] *= portfolio_share
-    # Do not replace missing generation with zero. Negative generation/forecast
-    # is excluded rather than silently treated as a valid observation.
     usable = wind["actual"].ge(0) & wind["forecast"].ge(0)
+    # Prepare train and test data
     _train_mask = (wind["time"] >= "2017-01-01") & (wind["time"] < "2017-12-30")
     _test_mask = (wind["time"] >= "2018-01-01") & (wind["time"] < "2019-01-01")
     wind_train = wind.loc[_train_mask & usable].copy()
@@ -642,9 +693,61 @@ def _(mo):
     | Conditional quantile | A linear quantile regression of actual generation on the published forecast. |
     | Perfect information | Actual generation in the delivery hour. This is a hindsight benchmark, not a feasible strategy. |
 
-    The historical quantile is deliberately simple; a stronger historical strategy could use calendar information or previous generation observations. The error correction assumes the same error quantile at all forecast levels, whereas the regression allows it to depend on the forecast. We use no other predictors, to isolate what can be learned from the available forecast.
+    The historical quantile is deliberately simple. A stronger historical strategy could use calendar information or previous generation observations.
 
-    We restrict commitments to nonnegative values. We do not impose an upper nameplate limit since the dataset does not identify a fixed-capacity portfolio, and we omit curtailment and other operational constraints. The perfect-information benchmark is feasible in this simplified model.
+    ### Adjusting forecasts using historical forecast errors
+
+    Instead of directly using the published forecast as our commitment, we could investigate how accurate the forecasts have been in the past and use this information to adjust our future commitments.
+
+    Let $\widehat W_t$ denote the published forecast for hour $t$ and define the forecast error as
+
+    \[
+        \varepsilon_t=W_t-\widehat W_t.
+    \]
+
+    We can estimate the distribution of the forecast errors using historical observations of forecasts and realized generation. In fact, we saw this empirical distribution in the histogram above.
+
+    Recall that we are interested in the conditional quantile of generation given the published forecast. Since
+
+    \[
+        W=\widehat W+\varepsilon,
+    \]
+
+    we can express the conditional quantile of generation as
+
+    \[
+        Q_W(\tau\mid\widehat W=z)
+        =z+Q_{\varepsilon}(\tau\mid\widehat W=z).
+    \]
+
+    Suppose now that the relevant quantile of the forecast error does not depend on the forecasted production level. In this case,
+
+    \[
+        Q_W(\tau\mid\widehat W=z)
+        =z+Q_{\varepsilon}(\tau).
+    \]
+
+    Our decision rule is therefore to add the estimated historical $\tau$-quantile of the forecast errors to the published forecast.
+
+    Notice that we only use forecast errors from the fitting period (2017) to estimate the adjustment. We do not need to observe the actual generation of the hour for which we are making the commitment.
+
+    This type of approach is known as statistical forecast post-processing. For example, Holttinen et al. (2013) study a similar approach using Finnish wind power production data, although they allow the distribution of forecast errors to depend on the forecasted production level and forecast horizon. You should try modifying the method also in this case so that it can use the production level information. How does this change the ranking of methods?
+
+    ### Relationship to quantile regression
+
+    Our error-correction method can also be interpreted as a restricted form of linear quantile regression. Before imposing the nonnegativity constraint, the decision rules are
+
+    \[
+        \begin{aligned}
+            q_{\mathrm{forecast}}(z)&=z,\\
+            q_{\mathrm{correction}}(z)&=z+\widehat c_\tau,\\
+            q_{\mathrm{regression}}(z)&=\widehat\beta_0+\widehat\beta_1z,
+        \end{aligned}
+    \]
+
+    where $\widehat c_\tau$ is the empirical $\tau$-quantile of the historical forecast errors.
+
+    Thus, the error-correction method allows us to shift the published forecast by a constant amount, whereas quantile regression allows us to change both the intercept and the slope. We use no other predictors, to isolate what can be learned from the published forecast.
     """)
     return
 
@@ -655,23 +758,29 @@ def _(QuantileRegressor, np, wind_test, wind_train):
     tau = b / (a + b)
 
     def empirical_quantile(values, level):
-        # Inverse of the empirical CDF, not an interpolated sample quantile.
+        # Inverse of the empirical CDF
         return float(np.quantile(values, level, method="inverted_cdf"))
 
     def deviation_cost(q, w, a, b):
         return a * np.maximum(q-w, 0) + b * np.maximum(w-q, 0)
 
     def fit_decision_rules(train, test, level):
+        # Compute quantile from the data
         historical = empirical_quantile(train["actual"], level)
+        # Compute quantile of the forecast error
         error_shift = empirical_quantile(train["error"], level)
+        # Fit the quantile regression model
         model = QuantileRegressor(quantile=level, alpha=0, solver="highs")
         model.fit(train[["forecast"]], train["actual"])
         decisions = test[["time", "actual", "forecast", "spot", "up_price", "down_price"]].copy()
         decisions["Historical quantile"] = historical
         decisions["Published forecast"] = test["forecast"]
+        # Error correction: W = \hat W + ε
         decisions["Error correction"] = np.maximum(0, test["forecast"] + error_shift)
+        # Conditional quantile: Q_W(τ|Z)
         decisions["Conditional quantile"] = np.maximum(0, model.predict(test[["forecast"]]))
         decisions["Perfect information"] = test["actual"]
+    
         return decisions, model, historical, error_shift
 
     rules = ["Historical quantile", "Published forecast", "Error correction",
@@ -703,7 +812,7 @@ def _(
     tau,
     wind_train,
 ):
-    _fig, _ax = plt.subplots(figsize=(8, 4.7), layout="constrained")
+    _fig, _ax = plt.subplots(figsize=(8, 5), layout="constrained")
     _x = np.linspace(0, wind_train["forecast"].max(), 200)
     _ax.scatter(wind_train["forecast"], wind_train["actual"], s=5, alpha=.12, color="#64748b", label="Historical observations")
     _ax.plot(_x, _x, linestyle="--", color="#64748b", label="Published forecast")
@@ -762,7 +871,7 @@ def _(a, b, decisions, deviation_cost, mo, np, pd, plt, rules):
     _saving = _raw["Historical quantile"]-_raw["Conditional quantile"]
     _additional = _raw["Published forecast"]-_raw["Conditional quantile"]
     mo.vstack([results.round(3), _fig,
-               mo.md(f"The conditional-quantile rule changes the mean cost relative to the historical rule by a saving of {_saving:,.2f}€ per observed hour. Relative to committing the published forecast directly, its saving is {_additional:,.2f}€ per observed hour. These are retrospective estimates for the selected period and hypothetical cost parameters, not guaranteed annual profits.")])
+               mo.md(f"The conditional-quantile rule changes the mean cost relative to the historical rule by a saving of {_saving:,.2f}€ per observed hour. Relative to committing the published forecast directly, its saving is {_additional:,.2f}€ per observed hour.")])
     return
 
 
@@ -951,6 +1060,12 @@ def _(plt):
 
 @app.cell(hide_code=True)
 def _(mo, regulation_price_fig):
+    import io as _io
+
+    with _io.BytesIO() as _buffer:
+        regulation_price_fig.savefig(_buffer, format="png")
+        _price_image = mo.image(_buffer, alt="Illustration of spot, up-regulation, and down-regulation prices")
+
     mo.md(rf"""
     ## Beyond fixed deviation costs: actual electricity prices
 
@@ -973,7 +1088,7 @@ def _(mo, regulation_price_fig):
         - Up-regulation refers to increasing electricity production or reducing consumption when additional power is needed. The up-regulation price reflects the price of balancing energy activated in this direction.
         - Down-regulation refers to reducing electricity production or increasing consumption when there is excess power. The down-regulation price reflects the price of balancing energy activated in this direction.
 
-        {mo.as_html(regulation_price_fig)}
+        {_price_image}
 
         These prices are determined in balancing energy markets, including the markets for manual and automatic frequency restoration reserves (mFRR and aFRR).
 
