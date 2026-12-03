@@ -1156,8 +1156,14 @@ def _(a, b, decisions, deviation_cost, mo, np, pd, plt, rules):
                 This does not reconstruct historical settlement invoices or an actual market trading strategy. It asks whether the conclusions of the fixed-cost exercise survive a more variable cost structure. The comparison also does not establish that the conditional-quantile rule is optimal under uncertain costs."""),
                 _replay_table.round(3),
             ])
-        _output = mo.vstack([mo.md(f"Complete price observations: {len(_price):,} of {len(decisions):,} paired hours."), _summary.round(3), _fig,
-                             mo.accordion({"Optional: score the same decisions using observed price spreads": _replay})])
+    _output = mo.vstack(
+        [
+            mo.md(f"Complete price observations: {len(_price):,} of {len(decisions):,} paired hours."),
+            _summary.round(3), 
+            _fig, 
+            _replay
+        ]
+    )
     _output
     return
 
@@ -1170,12 +1176,16 @@ def _(mo):
 
     For example, the 99th percentile of the difference between the up-regulation price and the spot price is approximately 52€/MWh. Under our simplified settlement model, a shortfall of 10 MWh during such an hour would incur a deviation cost of approximately 520€. The same shortfall during an hour when the two prices are nearly equal would have practically no economic consequence.
 
-    The horizontal axis in the figure uses a symmetric logarithmic scale. This allows us to visualize both the small price differences close to zero and the considerably larger differences occurring during some hours. Unlike an ordinary logarithmic scale, it also allows us to represent zero and negative values.
-
     Notice also that the observed mean price differences are considerably smaller than the fixed unit costs used in our
     previous analysis. The earlier cost parameters were chosen to illustrate the effects of asymmetric costs rather than to
     represent the average historical settlement costs.
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ### Decisions with uncertain unit costs
 
     A more general decision problem would treat the unit costs as uncertain quantities,
@@ -1220,21 +1230,31 @@ def _(mo):
     A single ordinary conditional quantile of generation is therefore not generally sufficient for determining the optimal commitment. Instead, we need information about the joint behaviour of electricity generation and prices.
 
     Moreover, the distributions of the observed price differences suggest that a considerable proportion of the financial losses could arise during relatively few hours, particularly if large price differences coincide with large forecasting errors. A producer may therefore care not only about expected revenue but also about the risk of large financial losses.
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ???- question "Replacing uncertain costs with their expectations ☠️☠️"
 
         Suppose that the random vector \((A,B)\) and electricity generation \(W\) are conditionally independent given the available information \(Z=z\).
 
-        1. Show that the expected loss can be expressed using the conditional expectations of \(A\) and \(B\).
+        1. Using the conditional independence assumption, show that the expected loss satisfies
+
+            \[
+                \begin{aligned}
+                    \mathbb E[L(q,W)\mid Z=z]
+                    &=\mathbb E[A\mid Z=z]\mathbb E[(q-W)_+\mid Z=z]\\
+                    &\quad+\mathbb E[B\mid Z=z]\mathbb E[(W-q)_+\mid Z=z].
+                \end{aligned}
+            \]
+
+            Explain why this allows us to replace the uncertain unit costs $A$ and $B$ with their conditional expectations when solving the optimization problem.
         2. Assuming these conditional expectations are positive, derive the economically relevant conditional quantile
            of electricity generation.
         3. Why might the conditional independence assumption be unrealistic in an electricity market?
-
-    !!! note "What we have learned, and what remains outside the model"
-        - For asymmetric linear losses with known costs, a conditional quantile is an optimal decision. We can estimate it directly using quantile regression.
-        - The value of information measures the reduction in expected cost achievable by using that information. The historical comparison estimates savings for particular rules, not the population-optimal value of information.
-        - When both the uncertain outcome and the unit costs are random, their dependence may affect the optimal decision. Estimating their marginal distributions or expectations separately may not be sufficient.
-        - The exercise uses archived aggregate observations, hypothetical deviation costs, a fixed-scale synthetic portfolio and no verified forecast vintages. Actual trading requires forecasts available at the decision deadline, market-specific settlement and individual portfolio constraints. Missing observations also limit the evaluation.
 
     In Part III we will consider several uncertain quantities jointly and study how to account for the distribution of financial outcomes, rather than only their expectation.
     """)
@@ -1273,6 +1293,7 @@ def _(mo):
     - [VTT (2013). Wind power forecasting accuracy and uncertainty in Finland.](https://cris.vtt.fi/en/publications/wind-power-forecasting-accuracy-and-uncertainty-in-finland/) Finnish evidence on forecasting errors, imbalance costs and geographic aggregation under historical market rules.
     - [The Hybrid Renewable Energy Forecasting and Trading Competition 2024. International Journal of Forecasting.](https://doi.org/10.1016/j.ijforecast.2025.10.005) A practical example of forecast and bid submissions made before delivery. [Competition data.](https://zenodo.org/records/13950764)
     - [Nord Pool: Day-ahead market](https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/), [Fingrid: Description of balance model](https://www.fingrid.fi/en/electricity-market/balance-service/description-of-balance-model/), [eSett: Nordic Imbalance Settlement Handbook](https://www.esett.com/handbook/). Market context and settlement rules.
+    - Holttinen, H., Miettinen, J. J., & Sillanpää, S. (2013). Wind power forecasting accuracy and uncertainty in Finland. VTT Technical Research Centre of Finland. VTT Technology No. 95 [https://publications.vtt.fi/pdf/technology/2013/T95.pdf](https://publications.vtt.fi/pdf/technology/2013/T95.pdf)
     """)
     return
 
