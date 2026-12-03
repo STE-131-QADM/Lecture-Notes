@@ -215,8 +215,8 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    shortfall_cost = mo.ui.slider(10, 100, step=15, value=70, label="Shortfall cost a (€/MWh)", show_value=True)
-    surplus_cost = mo.ui.slider(10, 100, step=15, value=70, label="Surplus cost b (€/MWh)", show_value=True)
+    shortfall_cost = mo.ui.slider(10, 100, step=15, value=55, label="Shortfall cost a (€/MWh)", show_value=True)
+    surplus_cost = mo.ui.slider(10, 100, step=15, value=55, label="Surplus cost b (€/MWh)", show_value=True)
     mo.vstack([shortfall_cost, surplus_cost])
     return shortfall_cost, surplus_cost
 
@@ -245,15 +245,21 @@ def _(mo, np, plt, shortfall_cost, surplus_cost):
         _ax.plot(_q, _loss(_q, 20), color="#94a3b8", linestyle="--", label="Loss if W = 20")
         _ax.plot(_q, _loss(_q, 80), color="#d97706", linestyle="--", label="Loss if W = 80")
         _ax.plot(_q, _expected, color="#2563eb", linewidth=2.5, label="Expected loss")
-        _ax.scatter([_opt], [_minimum], color="#15803d", zorder=5, label="One optimal commitment")
+        _tied = np.isclose(_tau, _p)
+        if _tied:
+            _ax.plot([20, 80], [_minimum, _minimum], color="#15803d", linewidth=4, zorder=5)
+        else:
+            _ax.scatter([_opt], [_minimum], color="#15803d", zorder=5)
         _ax.set(title=_title, xlabel="Commitment (MWh)", ylim=(0, None))
         _ax.grid(alpha=0.15)
 
-        _note = " (all commitments from 20 to 80 MWh are optimal)" if np.isclose(_tau, _p) else ""
+        _note = " (all commitments from 20 to 80 MWh are optimal)" if _tied else ""
         _results.append(f"| {_title} | €{_minimum:,.0f}{_note} |")
 
     _axes[0].set_ylabel("Cost (€)")
     _handles, _labels = _axes[0].get_legend_handles_labels()
+    _handles.append(plt.Line2D([], [], color="#15803d", marker="o", linewidth=3))
+    _labels.append("Optimal commitment")
     _fig.legend(_handles, _labels, loc="outside lower center", fontsize=8, ncol=4)
     mo.vstack([_fig, mo.md(f"Critical fractile: {_tau:.3f}.\n\n" + "\n".join(_results))])
     return
