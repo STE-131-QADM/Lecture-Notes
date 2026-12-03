@@ -40,9 +40,9 @@ def _(mo):
     .md-typeset a[href^="https://"]:hover { color: #0D47A1 !important; }
     </style>
 
-    In the previous chapter, we used statistical predictions to determine the coefficients of a maintenance scheduling problem. Since the objective was linear in uncertain traffic volumes, their conditional expectations were sufficient. However, in many management problems the cost of making a decision that is too large differs from the cost of making a decision that is too small. How should we account for uncertainty in these cases? And how much should we be willing to pay for information that helps us make better decisions?
+    In the previous chapter, we used statistical predictions to determine the coefficients of a maintenance scheduling problem. Since the objective was linear in uncertain traffic volumes, their conditional expectations were sufficient similarly as in the probabilisti version of the food network example. However, in many management problems the cost of making a decision that is too large differs from the cost of making a decision that is too small. How should we account for uncertainty in these cases? And how much should we be willing to pay for information that helps us make better decisions?
 
-    We will consider these questions through the example of a wind power producer who has to commit to delivering electricity before knowing how much the wind turbines will produce. The mathematical structure is closely related to the newsvendor problem discussed earlier in the course. This time we will use observations to estimate the quantities required for the decision.
+    We will consider these questions through the example of a wind power producer who has to commit to delivering electricity before knowing how much the wind turbines will produce. We will also continue with the electricity markets in the next part. It provides a great source of examples due to rich market structure and vast amounts of readily available data. The mathematical structure is closely related to the newsvendor problem discussed earlier in the course. This time we will use observations to estimate the quantities required for the decision.
 
     In this chapter we will study:
 
@@ -64,7 +64,7 @@ def _(mo):
 
     Consider a producer of wind power. Unlike a conventional dispatchable power plant, the producer cannot freely choose how much wind energy will be available tomorrow. They can, however, decide how much electricity to offer or commit to deliver. Selling too much electricity may require purchasing the missing energy at an unfavorable price. Selling too little may mean that surplus generation earns less than the original sale would have earned. Intraday trading can reduce both types of deviations.
 
-    The value of wind forecasts is therefore not merely an academic question. [Pinson, Chevallier and Kariniotakis (2007)](https://doi.org/10.1109/TPWRS.2007.901117) studied how predictive distributions can improve wind trading strategies using a Dutch wind farm. The IEA Wind Task 36 report [*Value of Forecast for a Wind Power Plant Owner*](https://www.ea-energianalyse.dk/en/new-report-on-the-value-of-wind-power-forecasting/) considers the economic value of forecasts under different bidding strategies, including a German offshore wind case. In a more recent example, the [2024 Hybrid Renewable Energy Forecasting and Trading Competition](https://doi.org/10.1016/j.ijforecast.2025.10.005) required participants to submit forecasts and bids ahead of actual delivery for a British wind and solar portfolio. We will develop a simplified version of the decision problem using research data from Denmark.
+    The value of wind forecasts is therefore not merely an academic question. [Pinson, Chevallier and Kariniotakis (2007)](https://doi.org/10.1109/TPWRS.2007.901117) studied how predictive distributions can improve wind trading strategies using a Dutch wind farm, although the article is from 2007 after which the electricity market has evolved and the mix now contains much more renewable sources. The IEA Wind Task 36 report [*Value of Forecast for a Wind Power Plant Owner*](https://www.ea-energianalyse.dk/en/new-report-on-the-value-of-wind-power-forecasting/) considers the economic value of forecasts under different bidding strategies, including a German offshore wind case. In a more recent example, the [2024 Hybrid Renewable Energy Forecasting and Trading Competition](https://doi.org/10.1016/j.ijforecast.2025.10.005) required participants to submit forecasts and bids ahead of actual delivery for a British wind and solar portfolio. We will develop a simplified version of the decision problem using research data from Denmark.
 
     | Stage | What happens? |
     |---|---|
@@ -143,7 +143,7 @@ def _(mo):
     L(q,W)=a(q-W)_++b(W-q)_+.
     \]
 
-    The following illustration uses the two generation outcomes from the previous section. Try changing the two unit costs and the commitment. Notice how the cost-minimizing commitment changes even though the distribution of wind generation remains unchanged.
+    The following illustration uses the two generation outcomes from the previous section. Try changing the two unit costs and compare the cost-minimizing commitments across the three forecasts.
     """)
     return
 
@@ -152,33 +152,45 @@ def _(mo):
 def _(mo):
     shortfall_cost = mo.ui.slider(10, 100, step=30, value=70, label="Shortfall cost a (€/MWh)", show_value=True)
     surplus_cost = mo.ui.slider(10, 100, step=30, value=70, label="Surplus cost b (€/MWh)", show_value=True)
-    commitment = mo.ui.slider(0, 100, step=20, value=40, label="Commitment q (MWh)", show_value=True)
-    signal = mo.ui.dropdown(["No forecast", "Low forecast", "High forecast"], value="No forecast", label="Information")
-    mo.vstack([signal, shortfall_cost, surplus_cost, commitment])
-    return commitment, shortfall_cost, signal, surplus_cost
+    mo.vstack([shortfall_cost, surplus_cost])
+    return shortfall_cost, surplus_cost
 
 
 @app.cell(hide_code=True)
-def _(commitment, mo, np, plt, shortfall_cost, signal, surplus_cost):
+def _(mo, np, plt, shortfall_cost, surplus_cost):
     _a, _b = shortfall_cost.value, surplus_cost.value
-    _p = {"No forecast": 0.5, "Low forecast": 0.8, "High forecast": 0.2}[signal.value]
     _q = np.linspace(0, 100, 201)
-    _loss = lambda q, w: _a * np.maximum(q-w, 0) + _b * np.maximum(w-q, 0)
-    _expected = _p * _loss(_q, 20) + (1-_p) * _loss(_q, 80)
-    _tau = _b / (_a+_b)
-    _opt = 20 if _tau <= _p else 80
-    _selected = _p * _loss(commitment.value, 20) + (1-_p) * _loss(commitment.value, 80)
-    _fig, _ax = plt.subplots(figsize=(8, 4), layout="constrained")
-    _ax.plot(_q, _loss(_q, 20), color="#94a3b8", linestyle="--", label="Loss if W = 20")
-    _ax.plot(_q, _loss(_q, 80), color="#d97706", linestyle="--", label="Loss if W = 80")
-    _ax.plot(_q, _expected, color="#2563eb", linewidth=2.5, label="Expected loss")
-    _ax.scatter([_opt], [np.min(_expected)], color="#15803d", zorder=5, label="One optimal commitment")
-    _ax.scatter([commitment.value], [_selected], color="#111827", marker="x", s=80, zorder=6, label="Your commitment")
-    _ax.set(xlabel="Commitment (MWh)", ylabel="Cost (€)", ylim=(0, None))
-    _ax.legend(fontsize=8, ncol=2)
-    _ax.grid(alpha=0.15)
-    mo.vstack([_fig, mo.md(f"Critical fractile: {_tau:.3f}. Your expected cost: €{_selected:,.0f}. Minimum expected cost: €{np.min(_expected):,.0f}." +
-        (" Every commitment from 20 to 80 MWh is optimal in this case." if np.isclose(_tau, _p) else ""))])
+    _tau = _b / (_a + _b)
+
+    def _loss(q, w):
+        return _a * np.maximum(q - w, 0) + _b * np.maximum(w - q, 0)
+
+    _fig, _axes = plt.subplots(1, 3, figsize=(12, 3.8), sharex=True, sharey=True, layout="constrained")
+    _forecasts = [("No forecast", 0.5), ("Low forecast", 0.8), ("High forecast", 0.2)]
+    _results = [
+        "| Forecast | Minimum expected cost |",
+        "| --- | ---: |",
+    ]
+
+    for _ax, (_title, _p) in zip(_axes, _forecasts):
+        _expected = _p * _loss(_q, 20) + (1 - _p) * _loss(_q, 80)
+        _opt = 20 if _tau <= _p else 80
+        _minimum = np.min(_expected)
+
+        _ax.plot(_q, _loss(_q, 20), color="#94a3b8", linestyle="--", label="Loss if W = 20")
+        _ax.plot(_q, _loss(_q, 80), color="#d97706", linestyle="--", label="Loss if W = 80")
+        _ax.plot(_q, _expected, color="#2563eb", linewidth=2.5, label="Expected loss")
+        _ax.scatter([_opt], [_minimum], color="#15803d", zorder=5, label="One optimal commitment")
+        _ax.set(title=_title, xlabel="Commitment (MWh)", ylim=(0, None))
+        _ax.grid(alpha=0.15)
+
+        _note = " (all commitments from 20 to 80 MWh are optimal)" if np.isclose(_tau, _p) else ""
+        _results.append(f"| {_title} | €{_minimum:,.0f}{_note} |")
+
+    _axes[0].set_ylabel("Cost (€)")
+    _handles, _labels = _axes[0].get_legend_handles_labels()
+    _fig.legend(_handles, _labels, loc="outside lower center", fontsize=8, ncol=4)
+    mo.vstack([_fig, mo.md(f"Critical fractile: {_tau:.3f}.\n\n" + "\n".join(_results))])
     return
 
 
