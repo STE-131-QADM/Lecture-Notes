@@ -33,6 +33,7 @@ jobs:
       - name: Build site
         run: |
           uv run marimo-book build --strict
+          uv run python fix_precompute_keys.py
           uv run python enable_math_admonitions.py
 
       - name: Add MathJax precompute fix

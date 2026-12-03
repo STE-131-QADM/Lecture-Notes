@@ -101,9 +101,53 @@ def _(mo):
         Q_Y(\tau\mid z)=\inf\{y:F_{Y\mid Z=z}(y)\geq\tau\}.
         \]
 
-        In other words, the quantile is the smallest threshold at which the cumulative probability reaches or exceeds $\tau$. For a continuous distribution with a strictly increasing CDF at the quantile, $F_{Y\mid Z=z}(Q_Y(\tau\mid z))=\tau$. With discrete outcomes, the cumulative probability may jump over $\tau$.
+        In other words, the quantile is the smallest threshold at which the cumulative probability reaches or exceeds $\tau$. It is fine for most parts to think of the \(\inf\) as a \(\min\) in our applications. For a continuous distribution with a strictly increasing CDF at the quantile, $F_{Y\mid Z=z}(Q_Y(\tau\mid z))=\tau$. With discrete outcomes, the cumulative probability may jump over $\tau$.
 
-    For example, suppose that two equally likely weather forecasts distinguish between low and high wind conditions. Given a low forecast, the probabilities of producing 20 and 80 MWh are 0.8 and 0.2, respectively. Given a high forecast, the probabilities are 0.2 and 0.8. Without the forecast, both generation outcomes have probability 0.5.
+    ### Example: Forecasting wind power generation
+
+    Suppose that we operate a wind power plant and want to estimate how much electricity it will produce during a particular hour tomorrow. To keep the example simple, assume that there are only two possible generation outcomes: 20 MWh during an hour with little wind and 80 MWh during an hour with strong wind.
+
+    Suppose that, based on historical observations, both outcomes are equally likely. Without any additional information about tomorrow's weather conditions, our probability distribution for electricity generation is therefore
+
+    \[
+        \mathbb P(W=20)=0.5,
+        \qquad
+        \mathbb P(W=80)=0.5.
+    \]
+
+    Suppose now that we have access to a weather forecasting system. For simplicity, the system provides us with only two possible forecasts: a low-generation forecast and a high-generation forecast. Assume that both forecasts are equally likely and that the forecast correctly identifies the generation outcome 80% of the time, conditional on either forecast.
+
+    To understand what this means, imagine observing 100 hours. Under our assumptions, we would expect to observe approximately the following frequencies:
+
+    | | Low forecast | High forecast | Total |
+    |---|---:|---:|---:|
+    | Actual generation: 20 MWh | 40 | 10 | 50 |
+    | Actual generation: 80 MWh | 10 | 40 | 50 |
+    | Total | 50 | 50 | 100 |
+
+    These are hypothetical frequencies used to illustrate the assumed probabilities, rather than actual observations.
+
+    If we receive a low forecast, we restrict our attention to the first column of the table. The conditional probabilities of the two generation outcomes are then
+
+    \[
+        \begin{aligned}
+            \mathbb P(W=20\mid Z=\text{low})&=\frac{40}{50}=0.8,\\
+            \mathbb P(W=80\mid Z=\text{low})&=\frac{10}{50}=0.2.
+        \end{aligned}
+    \]
+
+    Similarly, after receiving a high forecast, the conditional probabilities are
+
+    \[
+        \begin{aligned}
+            \mathbb P(W=20\mid Z=\text{high})&=\frac{10}{50}=0.2,\\
+            \mathbb P(W=80\mid Z=\text{high})&=\frac{40}{50}=0.8.
+        \end{aligned}
+    \]
+
+    Notice that the forecast does not introduce any new possible generation outcomes. Instead, it changes the probabilities that we assign to the different outcomes.
+
+    The following figure illustrates the cumulative distribution functions of electricity generation in these three information situations.
     """)
     return
 
@@ -128,11 +172,32 @@ def _(plt):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    For the low forecast, the 40th percentile is 20 MWh; for the high forecast it is 80 MWh. The forecast does not tell us with certainty what will happen, but changes our description of the uncertainty.
+    Recall that the cumulative distribution function describes the probability that a random variable takes a value less than or equal to a given threshold. For example, after receiving a low forecast, the probability of producing at most 20 MWh is 0.8. Since there are no possible generation outcomes between 20 and 80 MWh, the cumulative probability remains constant at 0.8 throughout this interval. At 80 MWh, the cumulative probability increases to 1.
+
+    The other two cumulative distribution functions can be constructed in the same manner.
+
+    Let us now use these distributions to determine a particular quantile of electricity generation. The dashed horizontal line in the figure corresponds to the quantile level \(\tau=0.4\). Recall that the quantile is the smallest value of generation at which the cumulative probability reaches or exceeds this level.
+
+    - Without a forecast, the cumulative probability reaches 0.5 at 20 MWh. Thus, the 40th percentile is 20 MWh.
+    - Given a low forecast, the cumulative probability reaches 0.8 at 20 MWh. Thus, the conditional 40th percentile is
+      also 20 MWh.
+    - Given a high forecast, the cumulative probability at 20 MWh is only 0.2. We have to move to 80 MWh before the cumulative probability reaches or exceeds 0.4. Thus, the conditional 40th percentile is 80 MWh.
+
+    For now, we have chosen the quantile level of 0.4 simply to illustrate how quantiles are determined from a distribution. In the following section, we will see how a particular quantile level arises naturally from the economic consequences of our decisions.
+
+    The important observation here is that receiving additional information changes our description of the uncertainty.
+    Consequently, statistical quantities such as the expected value and the quantiles of electricity generation may also change depending on the information available to us.
 
     ???- question "Conditional distributions ☠️"
-        Calculate the expected generation and the 75th percentile in each of the three information situations in the figure. Why is the 75th percentile not necessarily an outcome below which exactly 75% of the probability lies?
 
+        Calculate the expected generation and the 75th percentile in each of the three information situations in the figure. Why is the 75th percentile not necessarily an outcome below which exactly 75% of the probability lies?
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ## Optimal decisions under asymmetric costs
 
     Let $q$ denote the quantity of electricity we commit to delivering during one hour and $W$ the uncertain actual generation during that hour. Both are measured in MWh. Suppose that a shortfall (choosing $q>W$) costs $a$ euros per MWh and a surplus (choosing $q<W$) costs $b$ euros per MWh, relative to a hypothetical reference sale. Assume that $a,b>0$ are known when the decision is made and that the commitment itself does not change generation or prices.
@@ -150,8 +215,8 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    shortfall_cost = mo.ui.slider(10, 100, step=30, value=70, label="Shortfall cost a (€/MWh)", show_value=True)
-    surplus_cost = mo.ui.slider(10, 100, step=30, value=70, label="Surplus cost b (€/MWh)", show_value=True)
+    shortfall_cost = mo.ui.slider(10, 100, step=15, value=70, label="Shortfall cost a (€/MWh)", show_value=True)
+    surplus_cost = mo.ui.slider(10, 100, step=15, value=70, label="Surplus cost b (€/MWh)", show_value=True)
     mo.vstack([shortfall_cost, surplus_cost])
     return shortfall_cost, surplus_cost
 
