@@ -1069,7 +1069,7 @@ def _(mo, regulation_price_fig):
     mo.md(rf"""
     ## Beyond fixed deviation costs: actual electricity prices
 
-    The previous analysis has used real generation and forecast observations but fixed hypothetical costs. Are fixed costs a realistic description of the electricity market? Consider a simplified dual-price-style settlement: a producer sells $q$ MWh at a reference spot price $P$, purchases a shortfall at $P^{{\mathrm{{up}}}}$, or sells surplus at $P^{{\mathrm{{down}}}}$. If $P^{{\mathrm{{up}}}}\geq P\geq P^{{\mathrm{{down}}}}$, its revenue is
+    The previous analysis has used real generation and forecast observations but fixed hypothetical costs. Are fixed costs a realistic description of the electricity market? Consider a simplified dual-price-style settlement: a producer sells $q$ MWh at a reference spot price $P$, purchases a shortfall at $P^{{\mathrm{{up}}}}$, or sells surplus at $P^{{\mathrm{{down}}}}$. Under these buying and selling rules, its revenue is
 
     \[
     R(q,W)=Pq-P^{{\mathrm{{up}}}}(q-W)_++P^{{\mathrm{{down}}}}(W-q)_+.
@@ -1080,6 +1080,8 @@ def _(mo, regulation_price_fig):
     \[
     PW-R(q,W)=(P^{{\mathrm{{up}}}}-P)(q-W)_++(P-P^{{\mathrm{{down}}}})(W-q)_+.
     \]
+
+    When $P^{{\mathrm{{up}}}}\geq P\geq P^{{\mathrm{{down}}}}$, both deviation-cost coefficients are nonnegative.
 
     !!! note "Up- and down-regulation prices"
 
@@ -1151,19 +1153,19 @@ def _(a, b, decisions, deviation_cost, mo, np, pd, plt, rules):
                 for _rule in rules
             ])
             _replay = mo.vstack([
-                mo.md(f"""We can score the same commitments in the hypothetical dual-price-style model using the observed hourly spreads instead of the fixed costs. Both columns below use the same {len(_ordered):,} hours with complete prices satisfying the assumed price ordering. We omit {len(_price)-len(_ordered):,} complete-price hours with other price orderings, so this is a selected-sample diagnostic. No rule is refitted.
+                mo.md(f"""We can score the same commitments in the hypothetical dual-price-style model using the observed hourly spreads instead of the fixed costs. Both columns below use the same {len(_ordered):,} hours with complete prices satisfying the assumed price ordering. This is {len(_ordered)/len(_price):.1%} of the complete-price sample. We omit the other {len(_price)-len(_ordered):,} hours. No rule is refitted.
 
-                This does not reconstruct historical settlement invoices or an actual market trading strategy. It asks whether the conclusions of the fixed-cost exercise survive a more variable cost structure. The comparison also does not establish that the conditional-quantile rule is optimal under uncertain costs."""),
+                This does not reconstruct historical settlement invoices or an actual market trading strategy. The comparison applies only to hours that satisfy the assumed price ordering. The comparison also does not establish that the conditional-quantile rule is optimal under uncertain costs."""),
                 _replay_table.round(3),
             ])
-    _output = mo.vstack(
-        [
-            mo.md(f"Complete price observations: {len(_price):,} of {len(decisions):,} paired hours."),
-            _summary.round(3), 
-            _fig, 
-            _replay
-        ]
-    )
+        _output = mo.vstack(
+            [
+                mo.md(f"Complete price observations: {len(_price):,} of {len(decisions):,} paired hours."),
+                _summary.round(3),
+                _fig,
+                _replay
+            ]
+        )
     _output
     return
 
@@ -1171,6 +1173,8 @@ def _(a, b, decisions, deviation_cost, mo, np, pd, plt, rules):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    A negative spread means that the corresponding price difference reverses the ordering assumed by the nonnegative-cost model. The distribution plot includes these hours. The cost comparison uses only hours with both spreads nonnegative.
+
     Notice that the median price differences are practically zero, whereas the means and especially the higher quantiles are
     considerably larger. The distributions are strongly right-skewed: during many hours the economic consequences of deviations may be negligible, while during some hours even a moderate forecasting error may become expensive.
 
@@ -1290,7 +1294,6 @@ def _(mo):
     - [Muñoz, M. A., Morales, J. M. and Pineda, S. (2020). Feature-Driven Improvement of Renewable Energy Forecasting and Trading. IEEE Transactions on Power Systems, 35(5), 3753–3763.](https://doi.org/10.1109/TPWRS.2020.2975246) [Data repository and documentation.](https://github.com/groupoasys/2019_wind_producer) Source of the empirical observations and inspiration for the feature-based decision rule.
     - [Muñoz, M. A., Pinson, P. and Kazempour, J. (2023). Online Decision Making for Trading Wind Energy. Computational Management Science.](https://doi.org/10.1007/s10287-023-00462-2) Extensions to changing economic conditions and online decisions, with a Danish case study.
     - [Ea Energy Analyses / IEA Wind Task 36. Value of Forecast for a Wind Power Plant Owner.](https://www.ea-energianalyse.dk/en/new-report-on-the-value-of-wind-power-forecasting/) Industry-oriented analysis of different trading strategies and German offshore wind.
-    - [VTT (2013). Wind power forecasting accuracy and uncertainty in Finland.](https://cris.vtt.fi/en/publications/wind-power-forecasting-accuracy-and-uncertainty-in-finland/) Finnish evidence on forecasting errors, imbalance costs and geographic aggregation under historical market rules.
     - [The Hybrid Renewable Energy Forecasting and Trading Competition 2024. International Journal of Forecasting.](https://doi.org/10.1016/j.ijforecast.2025.10.005) A practical example of forecast and bid submissions made before delivery. [Competition data.](https://zenodo.org/records/13950764)
     - [Nord Pool: Day-ahead market](https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/), [Fingrid: Description of balance model](https://www.fingrid.fi/en/electricity-market/balance-service/description-of-balance-model/), [eSett: Nordic Imbalance Settlement Handbook](https://www.esett.com/handbook/). Market context and settlement rules.
     - Holttinen, H., Miettinen, J. J., & Sillanpää, S. (2013). Wind power forecasting accuracy and uncertainty in Finland. VTT Technical Research Centre of Finland. VTT Technology No. 95 [https://publications.vtt.fi/pdf/technology/2013/T95.pdf](https://publications.vtt.fi/pdf/technology/2013/T95.pdf)
