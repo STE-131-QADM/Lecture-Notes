@@ -1253,16 +1253,16 @@ def _(USFederalHolidayCalendar, np, pd, raw_traffic):
 
     # Calendar features
     traffic["hour"] = traffic["date_time"].dt.hour
-    traffic["weekday"] = traffic["date_time"].dt.dayofweek
+    traffic["weekday"] = traffic["date_time"].dt.day_of_week
     traffic["month"] = traffic["date_time"].dt.month
     traffic["is_weekend"] = (traffic["weekday"] >= 5).astype(int)
     traffic["hour_sin"] = np.sin(2 * np.pi * traffic["hour"] / 24)
     traffic["hour_cos"] = np.cos(2 * np.pi * traffic["hour"] / 24)
     traffic["season_sin"] = np.sin(
-        2 * np.pi * traffic["date_time"].dt.dayofyear / 365.25
+        2 * np.pi * traffic["date_time"].dt.day_of_year / 365.25
     )
     traffic["season_cos"] = np.cos(
-        2 * np.pi * traffic["date_time"].dt.dayofyear / 365.25
+        2 * np.pi * traffic["date_time"].dt.day_of_year / 365.25
     )
 
     federal_holidays = USFederalHolidayCalendar().holidays(
@@ -1309,7 +1309,7 @@ def _(USFederalHolidayCalendar, np, pd, raw_traffic):
     # hours within the coming week. Incomplete historical weeks are missing.
     traffic["week_start"] = (
         traffic["date_time"].dt.normalize()
-        - pd.to_timedelta(traffic["date_time"].dt.weekday, unit="D")
+        - pd.to_timedelta(traffic["date_time"].dt.day_of_week, unit="D")
     )
     historical_weeks = traffic.groupby("week_start")["traffic_volume"].agg(
         ["mean", "count"]
@@ -1850,7 +1850,7 @@ def _(cv_predictions, model_columns, pd, plt):
     _cv_first_time = _cv_fold_data["date_time"].min()
     _cv_plot_monday = (
         _cv_first_time.normalize()
-        + pd.Timedelta(days=7 - _cv_first_time.dayofweek)
+        + pd.Timedelta(days=7 - _cv_first_time.day_of_week)
     )
 
     _cv_plot_rows = _cv_fold_data.loc[
@@ -2002,11 +2002,11 @@ def _(cv_predictions, pd):
 
         first_week = (
             min_time.normalize()
-            - pd.Timedelta(days=min_time.dayofweek)
+            - pd.Timedelta(days=min_time.day_of_week)
         )
         last_week = (
             max_time.normalize()
-            - pd.Timedelta(days=max_time.dayofweek)
+            - pd.Timedelta(days=max_time.day_of_week)
         )
 
         valid = []
