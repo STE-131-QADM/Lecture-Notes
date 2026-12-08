@@ -24,8 +24,21 @@ def _():
     import matplotlib.pyplot as plt
     from pathlib import Path
     from sklearn.linear_model import QuantileRegressor
+    from io import BytesIO
+    from tempfile import NamedTemporaryFile
+    from urllib.request import urlopen
 
-    return Path, QuantileRegressor, mo, np, pd, plt
+    return (
+        BytesIO,
+        NamedTemporaryFile,
+        Path,
+        QuantileRegressor,
+        mo,
+        np,
+        pd,
+        plt,
+        urlopen,
+    )
 
 
 @app.cell(hide_code=True)
@@ -587,29 +600,59 @@ def _(mo):
 
     We estimate the decision rules on 2017 and evaluate them on 2018. As in Part I, the evaluation uses later observations not used in fitting. We exclude the final two UTC days of 2017 from training as a simple buffer for the start of the test period; this does not solve the forecast-vintage limitation. No hyperparameters are tuned using the evaluation data.
 
-    The following cell reads the original research CSV. If the file `dataset_wind_europe_2015_2019.csv` is available alongside the notebook (or in the working directory), it is used directly. Otherwise it is downloaded from the authors' public repository. No API credentials are required. The file is not bundled with these notes; see the repository for its data sources and licensing conditions.
+    The following cell reads the original research CSV. If the file `dataset_wind_europe_2015_2019.csv` is available alongside the notebook (or in the working directory), it is used directly. Otherwise it is downloaded from the authors' public repository and saved alongside the notebook for future runs. No API credentials are required. The file is not bundled with these notes; see the repository for its data sources and licensing conditions.
     """)
     return
 
 
-@app.cell
-def _(Path, pd):
-    dataset_filename = "dataset_wind_europe_2015_2019.csv"
-    dataset_url = ("https://raw.githubusercontent.com/groupoasys/2019_wind_producer/"
-                   "master/dataset_wind_europe_2015_2019.csv")
-    notebook_dir = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-    local_candidates = [notebook_dir / dataset_filename, Path.cwd() / dataset_filename]
-    local_dataset = next((p for p in local_candidates if p.is_file()), None)
-    try:
-        raw_wind = pd.read_csv(local_dataset if local_dataset is not None else dataset_url,
-                               sep=None, engine="python", encoding="utf-8-sig")
-    except Exception as exc:
-        raise RuntimeError(
-            "Could not read the research data. Download the original CSV from "
-            "https://github.com/groupoasys/2019_wind_producer and place it beside "
-            "the notebook or in the working directory."
-        ) from exc
+@app.cell(hide_code=True)
+def _(BytesIO, NamedTemporaryFile, Path, pd, urlopen):
+    def load_wind_data():
+        filename = "dataset_wind_europe_2015_2019.csv"
+        notebook_dir = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
+        cache_path = notebook_dir / filename
+        candidates = (cache_path, Path.cwd() / filename)
+        local_dataset = next((path for path in candidates if path.is_file()), None)
+        csv_options = dict(sep=None, engine="python", encoding="utf-8-sig")
+
+        if local_dataset is not None:
+            return pd.read_csv(local_dataset, **csv_options)
+
+        url = (
+            "https://raw.githubusercontent.com/groupoasys/2019_wind_producer/"
+            "master/dataset_wind_europe_2015_2019.csv"
+        )
+        try:
+            with urlopen(url, timeout=60) as response:
+                csv_bytes = response.read()
+            frame = pd.read_csv(BytesIO(csv_bytes), **csv_options)
+        except Exception as exc:
+            raise RuntimeError(
+                "Could not read the research data. Download the original CSV from "
+                "https://github.com/groupoasys/2019_wind_producer and place it beside "
+                "the notebook or in the working directory."
+            ) from exc
+
+        # Publish the cache only after the CSV has been parsed and fully written.
+        with NamedTemporaryFile(dir=notebook_dir, delete=False) as temporary_file:
+            temporary_path = Path(temporary_file.name)
+            try:
+                temporary_file.write(csv_bytes)
+                temporary_file.close()
+                temporary_path.replace(cache_path)
+            finally:
+                temporary_path.unlink(missing_ok=True)
+        return frame
+
+
+    raw_wind = load_wind_data()
     return (raw_wind,)
+
+
+@app.cell
+def _(raw_wind):
+    raw_wind.head()
+    return
 
 
 @app.cell
