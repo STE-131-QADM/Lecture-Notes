@@ -19,5 +19,10 @@ __marimo__/
 .DS_Store
 Thumbs.db
 
-content/retired/
+content/retired/*
+!content/retired/Data_Driven_Decision_Making_Part_III_with_diagnostics.py
+!content/retired/STE131_Part_III_Alternative_Examples_Comparison.md
+!content/retired/part_iii_alternatives.py
+!content/retired/verify_part_iii_alternatives.py
+!content/retired/Part_III_Wind_Insurance_Prototype.py
 .agents/skills/
