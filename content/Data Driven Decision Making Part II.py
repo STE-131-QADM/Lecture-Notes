@@ -780,7 +780,7 @@ def _(QuantileRegressor, np, wind_test, wind_train):
         # Conditional quantile: Q_W(τ|Z)
         decisions["Conditional quantile"] = np.maximum(0, model.predict(test[["forecast"]]))
         decisions["Perfect information"] = test["actual"]
-    
+
         return decisions, model, historical, error_shift
 
     rules = ["Historical quantile", "Published forecast", "Error correction",
@@ -813,17 +813,68 @@ def _(
     wind_train,
 ):
     _fig, _ax = plt.subplots(figsize=(8, 5), layout="constrained")
+
     _x = np.linspace(0, wind_train["forecast"].max(), 200)
-    _ax.scatter(wind_train["forecast"], wind_train["actual"], s=5, alpha=.12, color="#64748b", label="Historical observations")
-    _ax.plot(_x, _x, linestyle="--", color="#64748b", label="Published forecast")
-    _ax.plot(_x, np.maximum(0, _x+error_adjustment), color="#d97706", label="Error correction")
-    _ax.plot(_x, np.maximum(0, quantile_model.predict(pd.DataFrame({"forecast": _x}))),
-             color="#2563eb", linewidth=2.4, label=f"Conditional quantile ({tau:.2f})")
-    _ax.axhline(historical_quantity, color="#15803d", linestyle=":", label="Historical quantile")
-    _ax.set(xlabel="Published generation forecast (MWh)", ylabel="Actual generation / commitment (MWh)",
-            title="Learning a decision rule from the 2017 observations", xlim=(0,None), ylim=(0,None))
+
+    # Estimate the OLS coefficients
+    _ols_slope, _ols_intercept = np.polyfit(
+        wind_train["forecast"], wind_train["actual"], deg=1
+    )
+
+    _ax.scatter(
+        wind_train["forecast"], wind_train["actual"],
+        s=5, alpha=.12, color="#64748b", label="Historical observations"
+    )
+
+    _ax.plot(
+        _x, _x, linestyle="--", color="#64748b",
+        label="Published forecast"
+    )
+
+    _ax.plot(
+        _x, np.maximum(0, _x + error_adjustment),
+        color="#d97706", label="Error correction"
+    )
+
+    _ax.plot(
+        _x, np.maximum(0, quantile_model.predict(pd.DataFrame({"forecast": _x}))),
+        color="#2563eb", linewidth=2,
+        label=f"Conditional quantile ({tau:.2f})"
+    )
+
+    # OLS regression line
+    _ax.plot(
+        _x, _ols_intercept + _ols_slope * _x,
+        color="#0d8209", linewidth=2,
+        label="Conditional mean (OLS)"
+    )
+
+    _ax.axhline(
+        historical_quantity, color="#15803d",
+        linestyle=":", label="Historical quantile"
+    )
+
+    _ax.set(
+        xlabel="Published generation forecast (MWh)",
+        ylabel="Actual generation / commitment (MWh)",
+        title="Learning a decision rule from the 2017 observations",
+        xlim=(0, None), ylim=(0, None)
+    )
+
     _ax.legend(fontsize=8)
-    mo.vstack([_fig, mo.md(f"The fitted commitment rule before clipping is $q(z)={quantile_model.intercept_:.2f}{quantile_model.coef_[0]:+.3f}z$ MWh. The unconditional forecast-error correction is {error_adjustment:+.2f} MWh.")])
+
+    mo.vstack([
+        _fig,
+        mo.md(
+            f"The fitted commitment rule before clipping is "
+            rf"$q(z)={quantile_model.intercept_:.2f}"
+            f"{quantile_model.coef_[0]:+.3f}z$ MWh. "
+            f"The unconditional forecast-error correction is "
+            f"{error_adjustment:+.2f} MWh. "
+            f"The fitted OLS regression is "
+            rf"$m(z)={_ols_intercept:.2f}{_ols_slope:+.3f}z$ MWh."
+        )
+    ])
     return
 
 
