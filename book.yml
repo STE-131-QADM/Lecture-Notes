@@ -43,7 +43,7 @@ precompute:
   enabled: true
   max_values_per_widget: 50
   max_combinations_per_page: 1000
-  max_seconds_per_page: 600
+  max_seconds_per_page: 2400
   max_bytes_per_page: 50000000
 
 # Anywidget defaults. Keyed by widget class name; merged with literal
@@ -66,6 +66,7 @@ toc:
   - file: content/Queue Theory.py
   - file: content/Data Driven Decision Making Part I.py
   - file: content/Data Driven Decision Making Part II.py
+  - file: content/Data Driven Decision Making Part III.py
 
 bibliography:
   - library.bib
