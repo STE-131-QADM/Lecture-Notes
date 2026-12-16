@@ -22,3 +22,6 @@ Thumbs.db
 content/retired/*
 .agents/
 skills-lock.json
+
+# Local book preview
+/build_and_serve.sh
