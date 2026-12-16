@@ -29,9 +29,15 @@ def compact_group_keys(match: re.Match[str]) -> str:
         json.dumps(json.loads(key), separators=(",", ":"), ensure_ascii=False): value
         for key, value in table.items()
     }
-    if compact == table:
+    if compact == table and "&" not in match[2]:
         return match[0]
-    payload = json.dumps(compact, separators=(",", ":")).replace("<", r"\u003c")
+    # Browsers decode entities in <template> before JSON.parse sees the text.
+    # Keep nested widget attributes such as &quot; intact until the HTML swap.
+    payload = (
+        json.dumps(compact, separators=(",", ":"))
+        .replace("<", r"\u003c")
+        .replace("&", r"\u0026")
+    )
     return match[1] + payload + match[3]
 
 
