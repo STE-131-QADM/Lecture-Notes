@@ -1,5 +1,124 @@
 {
   "skills": {
+    "ab-test-analysis": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "b20edbf4391446dfb52f508e2ec50537702a2970531e5cb104ffb804ac026be3",
+      "skillPath": "03-data-analysis-investigation/ab-test-analysis/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "analysis-assumptions-log": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "f25a43c8f25a46ba1ed60ecf1a2cc73e24dd1d7b39f30c897649fe8d69540d59",
+      "skillPath": "02-documentation-knowledge/analysis-assumptions-log/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "analysis-documentation": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "25f4d6ec69eaee595a682a487b6c3eb830c0bbb2da7a067e4284e3c1ab980f25",
+      "skillPath": "02-documentation-knowledge/analysis-documentation/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "analysis-planning": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "2117e954ddb1375614acdaba618114146afb387681c5885934caffcbab97bc82",
+      "skillPath": "06-workflow-optimization/analysis-planning/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "analysis-qa-checklist": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "ac75cc7580b1c3f4d5d5006db2268c81e4d55b49c402587dd16896bd529ef30b",
+      "skillPath": "05-stakeholder-communication/analysis-qa-checklist/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "analysis-retrospective": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "f5def7d136883db2ff1e9f104000b3861e72cebaa9f17d3472c5d9435d46d6a9",
+      "skillPath": "06-workflow-optimization/analysis-retrospective/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "business-metrics-calculator": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "74787f283909296e29a7a7a6a5bafeca5981b0ee917035a9d91061aca854a7f1",
+      "skillPath": "03-data-analysis-investigation/business-metrics-calculator/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "cohort-analysis": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "f280bc904932cefda21262a72352b6c803f73f36f0be32edcc20e1d617ed5460",
+      "skillPath": "03-data-analysis-investigation/cohort-analysis/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "context-packager": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "57ae12a3e017bdcce7d958bc17100a526b7ba99bf058e81c4378a34c7b0d1115",
+      "skillPath": "06-workflow-optimization/context-packager/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "dashboard-specification": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "8ab74255e9b7e86f315f0fc04f008dabae655af2f784bc7cea0dc074f3eb030d",
+      "skillPath": "04-data-storytelling-visualization/dashboard-specification/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "data-catalog-entry": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "221e0090d25d4539b8ba9011c37f94e8243a20508bf67d21bf225cb75047dab3",
+      "skillPath": "02-documentation-knowledge/data-catalog-entry/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "data-narrative-builder": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "cdcd954b2f7e94d2442c0f28e4be1c8910fbe1364e7597ba3d60b536e33b3662",
+      "skillPath": "04-data-storytelling-visualization/data-narrative-builder/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "data-quality-audit": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "9a161b14214c5364c0927108f618321c8127c24a5ea5321e1f8f640a49ec9acf",
+      "skillPath": "01-data-quality-validation/data-quality-audit/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "executive-summary-generator": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "f5c965ae0a9ca6b4801e79053ec26ee7bd880dcfb1a2ead7a1f7aa12defa965c",
+      "skillPath": "04-data-storytelling-visualization/executive-summary-generator/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "funnel-analysis": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "307548eac0e764db23fe2720b6414f7b79ae8d0111c584eefd464233e930fe6b",
+      "skillPath": "03-data-analysis-investigation/funnel-analysis/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "impact-quantification": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "1a2862165ad3d34ba970904725f8efe52772619086907d687b20132dc8cbaf68",
+      "skillPath": "05-stakeholder-communication/impact-quantification/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "insight-synthesis": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "c50173401ea2e3d0b8d35a250b97f09a589fedc56ecdc8ae9318e2a0027e0c01",
+      "skillPath": "04-data-storytelling-visualization/insight-synthesis/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
     "marimo-pair": {
       "commit": "2dfdaf9514e075b86d143856576b4676b7130b14",
       "computedHash": "207305c4b5c2b736200f60e57d0dede43c1785a577264c467d590559543d9a45",
@@ -7,11 +126,109 @@
       "source": "marimo-team/marimo-pair",
       "sourceType": "github"
     },
+    "methodology-explainer": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "7c201bd0e6661007bac9c848e6a711a5d4f57ba7dd8ec9733fdf3fd851b14b0f",
+      "skillPath": "05-stakeholder-communication/methodology-explainer/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "metric-reconciliation": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "679fcfb32d3c3103e1ce608a2056266ae4de7df1e5f75cb9a5788ecfaaa60335",
+      "skillPath": "02-documentation-knowledge/metric-reconciliation/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "peer-review-template": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "f581c70fe968b6125c170d809d2cce2830b7feb41129469dbeddbf8e470bbdf7",
+      "skillPath": "06-workflow-optimization/peer-review-template/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "programmatic-eda": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "b4a4e5662d90e87f6d399adb05955f967a32793a364fe0c20c9be193a31e75d3",
+      "skillPath": "01-data-quality-validation/programmatic-eda/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "query-validation": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "69055eeaa31929963dc1b5784407e8efc089fad7f28c71784dbcf360beeac867",
+      "skillPath": "01-data-quality-validation/query-validation/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
     "retro-marimo-pair": {
       "commit": "2dfdaf9514e075b86d143856576b4676b7130b14",
       "computedHash": "e3cf49351a42f71bc054b8cfbdcf06ae1ded5bf89d70bab49b81229e4cd7654e",
       "skillPath": "skills/retro-marimo-pair/SKILL.md",
       "source": "marimo-team/marimo-pair",
+      "sourceType": "github"
+    },
+    "root-cause-investigation": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "79f07ef03097f527e27bc8fe1b4cde0eeef68306ab74fc7b55f79fa0c3c42825",
+      "skillPath": "03-data-analysis-investigation/root-cause-investigation/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "schema-mapper": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "af52b6642c7ee55f3beb9fd5a551f70b31ebe763dbf78a04726e8ae78aa1bb9f",
+      "skillPath": "02-documentation-knowledge/schema-mapper/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "segmentation-analysis": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "4bf885879894a3b5911e34dcc44731968de8123b29c4ef1bb308c23bb32e97ec",
+      "skillPath": "03-data-analysis-investigation/segmentation-analysis/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "semantic-model-builder": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "602e38732f682b2627cae9e3f15b1d855f57ba677e3a9ffe777eca584fe217cb",
+      "skillPath": "02-documentation-knowledge/semantic-model-builder/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "sql-to-business-logic": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "f80dc04500e0beb271bb19a77e7b07935cdc83ac4fa4c76e60214dd13762a439",
+      "skillPath": "02-documentation-knowledge/sql-to-business-logic/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "stakeholder-requirements-gathering": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "2c09f477105b263f228f19b4babc328931eaab7fcfe7fc0360f4185fd461de70",
+      "skillPath": "05-stakeholder-communication/stakeholder-requirements-gathering/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "technical-to-business-translator": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "e5cf19095ab03b59e778bd15f86c130b5e25fc1ccaba29dcdbd9f8789f25f32f",
+      "skillPath": "05-stakeholder-communication/technical-to-business-translator/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "time-series-analysis": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "0222673a62f5f46c6e04d21eb12b62c03c16e866d38113f2b3e5ceca04dc6766",
+      "skillPath": "03-data-analysis-investigation/time-series-analysis/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
+      "sourceType": "github"
+    },
+    "visualization-builder": {
+      "commit": "9449d363e1ae43cf1706c73bebc16774e339c427",
+      "computedHash": "9325154e36be0ca7fbecbc0475084160de6d556bd35b9c1cbb74e4e68992483d",
+      "skillPath": "04-data-storytelling-visualization/visualization-builder/SKILL.md",
+      "source": "nimrodfisher/data-analytics-skills",
       "sourceType": "github"
     }
   },
