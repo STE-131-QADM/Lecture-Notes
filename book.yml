@@ -67,6 +67,7 @@ toc:
   - file: content/Data Driven Decision Making Part I.py
   - file: content/Data Driven Decision Making Part II.py
   - file: content/Data Driven Decision Making Part III.py
+  - file: content/Notation.md
 
 bibliography:
   - library.bib
