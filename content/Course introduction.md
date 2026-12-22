@@ -99,5 +99,12 @@ These notes also includes multiple different kind of special boxes with slightly
 !!! info "Info"
     Info boxes overlap with notes for some part, but are meant to indicate that the content in these boxes introduce some more advanced concepts.
 
+## Disclosure on the use of AI
+
+While preparing these lecture notes, I have used AI. Main models used to generate these notes have been OpenAIs GPT 6.3 Astra, 6.2 Astra and 6.2 Sol. AI has been used to generate code, text and plots for the notes. The Notation chapter is mainly machine generated, and the main function of that chaper is to serve as a centralized dictionary for the concepts and notation used throughout the other chapters. I hope that it can help you if you find some mathematical notation cumbersome, but in other case you are free to ignore it.
+
+The use of AI has been particularly helpful in finding the data sets that are used for the examples. I hope that using real data sets connected to the course themes have made the notes more interesting to read. 
+
+As always, any mistakes that are left in the text are entirely mine.
 
 [^1]: One such approach is the [Free Energy Principle](https://web.archive.org/web/20260610001030/https://www.noumenal.ai/post/wtf-is-the-fep-a-short-explainer-on-the-free-energy-principle).
