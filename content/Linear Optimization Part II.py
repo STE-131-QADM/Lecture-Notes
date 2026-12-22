@@ -17,14 +17,6 @@ def _(mo):
 
     .md-typeset a[href^="http://"]:hover,
     .md-typeset a[href^="https://"]:hover {
-        color: #0D47A1 !important;<style>
-    .md-typeset a[href^="http://"],
-    .md-typeset a[href^="https://"] {
-        color: #1976D2 !important;
-    }
-
-    .md-typeset a[href^="http://"]:hover,
-    .md-typeset a[href^="https://"]:hover {
         color: #0D47A1 !important;
     }
     </style>
@@ -34,55 +26,8 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _():
-    from pathlib import Path
-    from urllib.request import urlretrieve
-    import importlib
-    import importlib.util
-    import sys
-
-    # Determine whether the local plotting module is available
-    local_paths = [
-        Path("utils/plot_lp_2d.py"),
-        Path("content/utils/plot_lp_2d.py"),
-    ]
-
-    local_path = next(
-        (p for p in local_paths if p.is_file()),
-        None,
-    )
-
-    if local_path is not None:
-        # Local notebook or marimo-book build
-        # No static import for marimo's dependency scanner to detect
-        parent_dir = local_path.parent.parent.resolve()
-        if str(parent_dir) not in sys.path:
-            sys.path.insert(0, str(parent_dir))
-
-        plot_lp_2d = importlib.import_module(
-            "utils.plot_lp_2d"
-        ).plot_lp_2d
-
-    else:
-        # Molab: download the source file from GitHub
-        url = (
-            "https://raw.githubusercontent.com/"
-            "STE-131-QADM/Lecture-Notes/"
-            "main/content/utils/plot_lp_2d.py"
-        )
-
-        module_path = Path("/tmp/ste131_plot_lp_2d.py")
-        urlretrieve(url, module_path)
-
-        spec = importlib.util.spec_from_file_location(
-            "ste131_plotting",
-            module_path,
-        )
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[spec.name] = module
-        spec.loader.exec_module(module)
-
-        plot_lp_2d = module.plot_lp_2d
-    return (plot_lp_2d,)
+    blue, green, red = "#126782", "#247A57", "#a33227"
+    return blue, green, red
 
 
 @app.cell
@@ -91,9 +36,6 @@ def _():
     import numpy as np
     import pyomo.environ as pyo
     import matplotlib.pyplot as plt
-    import matplotlib.colors as colors
-    import matplotlib.cm as cm
-    import highspy
     from matplotlib.patches import Circle, Polygon
 
     return Circle, Polygon, mo, np, plt, pyo
@@ -102,13 +44,11 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    In the previous part, we introduced linear optimization through examples involving one and two decision variables. However, the same mathematical principles apply regardless of the number of variables. In fact, every finite-dimensional linear optimization problem with finitely many linear constraints can be expressed in a common mathematical form.
-
-    From a computational perspective, the number of decision variables and constraints, as well as the structure of the problem, can significantly affect how difficult it is to find an optimal solution. Nevertheless, these differences do not change the general mathematical formulation.
-
     ## General formulation
 
-    Recall that in a linear optimization problem, the objective function and the left-hand sides of the constraints are linear in the decision variables. We can express such problems compactly using vectors and matrices.
+    Part I used two variables to allocate electricity imports. A larger procurement problem might have thousands of suppliers and constraints. Matrix notation lets us describe both models in the same way, even though their computational costs may differ.
+
+    We will use this notation to answer three questions. Which decisions are possible? Can a decision that looks best locally be improved elsewhere? If a solver returns one optimal decision, could another decision be equally good?
 
     Let
 
@@ -117,11 +57,7 @@ def _(mo):
     - \(A\in\mathbb{R}^{m\times n}\) denote the matrix of constraint coefficients,
     - \(b\in\mathbb{R}^m\) denote the vector of right-hand sides of the \(m\) constraints.
 
-    Then, every linear optimization problem can be written, after suitable transformations, in the form inequality form.
-
     !!! definition "Inequality form of the LP"
-
-        The inequality form of an LP is:
 
         \[
         \begin{aligned}
@@ -130,86 +66,31 @@ def _(mo):
         \end{aligned}
         \]
 
-        Every LP can be expressed in this form.
+        Here the variables are unrestricted unless constrained by the rows of \(A\).
 
-    Here, the inequality \(Ax\leq b\) is interpreted componentwise: each row of \(A\) defines a linear inequality constraint.
+    Think of \(x,c,b\) as column vectors. The transpose \(c^\top\) is a row vector, so \(c^\top x\) is a single number. In the electricity example, multiplying prices in €/MWh by quantities in MWh and summing gives the total cost in euros.
 
-    Although the formulation contains only minimization and constraints of the form \(\leq\), this does not restrict its generality. Maximizing an objective function is equivalent to minimizing its negative
+    The inequality \(Ax\leq b\) is interpreted componentwise: each row of \(A\) defines a linear inequality constraint.
 
-    $$
-        \max_x f(x)=-\left(\min_x -f(x)\right).
-    $$
+    Equivalently, writing \(a_{ij}\) for the entry in row \(i\), column \(j\),
+    \[
+    \min_x\sum_{j=1}^n c_jx_j
+    \quad\text{subject to}\quad
+    \sum_{j=1}^n a_{ij}x_j\le b_i,\quad i=1,\ldots,m.
+    \]
 
-    Inequalities of the form \(\geq\) can be reversed by multiplication by \(-1\), and equality constraints can be expressed as pairs of inequalities. Constant terms in the objective function can also be omitted without changing the optimal decisions.
+    The columns of \(A\) follow the same order as the variables in \(x\). To read a row, multiply each coefficient by its corresponding decision variable and add the products. The result is compared with the entry in the same row of \(b\).
 
-    Consequently, the formulation above is sufficiently general to represent all linear optimization problems, even when their original formulations look quite different.
+    Every finite LP can be put in this form. Multiply a \(\geq\) inequality by \(-1\) to reverse it. Replace an equality by two opposite inequalities. A lower bound such as nonnegativity becomes \(-x_j\le0\). Dropping an objective constant shifts the value but preserves the optimal decisions.
 
-    ???- question "Problem formulation ☠️"
-        Consider the electricity-import optimization problem introduced in the previous part.
-
-        **Express the problem in the general form**
-
-        $$
-        \begin{aligned}
-            \min_{x\in\mathbb{R}^n}\quad & c^\top x\\
-            \text{subject to}\quad & Ax\leq b.
-        \end{aligned}
-        $$
-
-        In particular, determine the decision-variable vector \(x\), the objective-function coefficient vector \(c\), the constraint matrix \(A\), and the constraint vector \(b\).
-
-        Remember that all the constraints must be expressed using inequalities of the form \(\leq\). Include the nonnegativity constraints in your formulation.
-
-        **Verify that your formulation is equivalent to the original problem.**
-
-    ???- question "Check linearity ☠️☠️"
-        Using the definition of linearity introduced in the previous part, consider the function
-
-        $$
-        f(x)=c^\top x,
-        $$
-
-        where \(c\in\mathbb{R}^n\) is a fixed vector.
-
-        **Show that \(f\) is a linear function.**
-
-    ???- question "Relationship between minimization and maximization ☠️☠️☠️"
-        Consider a real-valued function \(f\) defined on a nonempty feasible set \(\mathcal F\), and assume that \(f\) attains its maximum on $\mathcal F$.
-
-        **Prove that**
-
-        $$
-        \max_{x\in\mathcal F} f(x)
-        =
-        -\min_{x\in\mathcal F}\bigl(-f(x)\bigr).
-        $$
-
-        Does this relationship require \(f\) to be a linear function?
-
-    !!! info "Representation of linear functionals in $\mathbb{R}^n$"
-        It turns out that *every* linear function \(f:\mathbb{R}^n\to\mathbb{R}\) can be represented as
-
-        $$
-        f(x)=c^\top x
-        $$
-
-        for a unique vector \(c\in\mathbb{R}^n\).
-
-        To see why, recall that any vector \(x\in\mathbb{R}^n\) can be written as
-
-        $$
-        x=\sum_{i=1}^n x_i e_i,
-        $$
-
-        where \(e_i\) are the standard basis vectors of \(\mathbb{R}^n\), *i.e.* vectors whose \(i^{\text{th}}\) component is one and all other components are zero. By linearity,
-
-        $$
-        f(x)=\sum_{i=1}^n x_i f(e_i).
-        $$
-
-        Thus, defining \(c_i=f(e_i)\) gives the desired representation.
-
-        This elementary result from linear algebra is also a finite-dimensional special case of the more general [Riesz representation theorem](https://en.wikipedia.org/wiki/Riesz_representation_theorem) from functional analysis.
+    If a maximum is attained on \(\mathcal F\), negating the objective reverses the value's sign while preserving the decisions:
+    \[
+    \begin{aligned}
+    \max_{\mathcal F} f &= -\min_{\mathcal F}(-f),\\
+    \operatorname*{arg\,max}_{x\in\mathcal F} f(x)
+    &=\operatorname*{arg\,min}_{x\in\mathcal F}(-f(x)).
+    \end{aligned}
+    \]
     """)
     return
 
@@ -217,17 +98,42 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Feasible set and convexity
+    ???- question "Problem formulation ☠️☠️"
+        For the original Part I problem, buy at least 3,200 MWh from Sweden and Estonia at €40 and €60 per MWh, with limits of 3,100 and 1,000 MWh respectively. Specify \(x,c,A,b\) for the inequality form. Include nonnegativity as two rows. Check each constraint.
 
-    The feasible set of a linear problem is always of the form
+    ???- question "Check linearity ☠️☠️"
+        Use additivity and homogeneity to prove that \(f(x)=c^\top x\) is linear for fixed \(c\).
 
-    $$
-        \mathcal{F}=\{x\in\mathbb{R}^n\mid Ax\leq b\}
-    $$
+    ???- question "Minimization and maximization ☠️☠️"
+        Prove both identities above by comparing \(f(x^*)\) with \(f(x)\) for an arbitrary feasible \(x\). Do the identities require linearity?
 
-    by the previous sectins argument used for the matrix inequality. It turns out that the feasible set satisfies a mathematical property that consequently turns out to be one of the most important properties in mathematical optimization. The property is called convexity.
+    !!! info "Why a dot product is enough"
+        Every linear functional \(f:\mathbb R^n\to\mathbb R\) has this representation. Let \(e_i\) have a one in position \(i\) and zeros elsewhere. Then
+        \[
+        f(x)=f\left(\sum_i x_i e_i\right)=\sum_i x_i f(e_i)=c^\top x.
+        \]
+        Evaluating at each \(e_i\) forces \(c_i=f(e_i)\), so the coefficients are unique.
+    """)
+    return
 
-    Convex sets can be described as *sets where every two points inside the set can be connected by straight line so that the line is fully contained inside the set.* Convexity can be understood easiest by picture, as it is very much a geometric concept.
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Feasible sets and convexity
+
+    The feasible set contains every decision satisfying all the constraints simultaneously. In two dimensions, drawing one inequality generally gives a boundary line and a permitted side. Intersecting the permitted sides leaves the decisions that satisfy every inequality.
+
+    Each nontrivial linear inequality defines a closed half-space. Their finite intersection is a polyhedron, such as the feasible set \(\mathcal F=\{x\in\mathbb R^n\mid Ax\le b\}\). A bounded polyhedron is a polytope.
+
+    !!! definition "Convex combination and convex set"
+        For \(x,y\in X\subseteq\mathbb R^n\), a convex combination is
+        \[
+        z(\lambda)=(1-\lambda)x+\lambda y,\qquad 0\le\lambda\le1.
+        \]
+        The set \(X\) is convex if this entire line segment belongs to \(X\) for every pair \(x,y\in X\).
+
+    Move the slider from \(x\) to \(y\). At \(\lambda=0.5\) the moving point is their midpoint. One point outside the set disproves convexity. A single segment inside the set cannot establish convexity for all pairs.
     """)
     return
 
@@ -238,7 +144,7 @@ def _(mo):
         start=0.0,
         stop=1.0,
         step=0.1,
-        value=0.0,
+        value=0.5,
         show_value=True,
         label="λ"
     )
@@ -247,192 +153,59 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(Circle, Polygon, lambda_slider, np, plt):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5))
-
-    set_color = "#A9D8C1"
-    edge_color = "#247A57"
-    line_color = "#2563EB"
-    invalid_color = "#DC2626"
-
-    ax = axes[0]
-
-    circle = Circle(
-        (1.5, 1.5),
-        radius=1.15,
-        facecolor=set_color,
-        edgecolor=edge_color,
-        linewidth=2,
-        alpha=0.8,
-    )
-    ax.add_patch(circle)
-
-    x = np.array([0.95, 1.9])
-    y = np.array([2.05, 1.1])
-    z = 0.5 * (x + y)
-
-    ax.plot(
-        [x[0], y[0]],
-        [x[1], y[1]],
-        color=line_color,
-        linewidth=2.5,
-        zorder=3,
-    )
-
-    ax.scatter(
-        [x[0], y[0]],
-        [x[1], y[1]],
-        color=line_color,
-        s=50,
-        zorder=5,
-    )
-    ax.scatter(
-        [(1-lambda_slider.value)*x[0]+lambda_slider.value*y[0]],
-        [(1-lambda_slider.value)*x[1]+lambda_slider.value*y[1]],
-        color=line_color,
-        s=50,
-        zorder=5,
-    )
-
-    ax.text(x[0] - 0.2, x[1] + 0.12, r"$x$", fontsize=12)
-    ax.text(y[0] + 0.1, y[1] - 0.12, r"$y$", fontsize=12)
-    ax.set_title("Convex set", fontsize=15)
-
-    ax = axes[1]
-
-    vertices = np.array([
-        [0.3, 0.3],
-        [2.8, 0.3],
-        [2.8, 1.1],
-        [1.1, 1.1],
-        [1.1, 2.8],
-        [0.3, 2.8],
-    ])
-
-    polygon = Polygon(
-        vertices,
-        closed=True,
-        facecolor=set_color,
-        edgecolor=edge_color,
-        linewidth=2,
-        alpha=0.8,
-    )
-    ax.add_patch(polygon)
-
-    x = np.array([0.7, 2.4])
-    y = np.array([2.4, 0.7])
-    z = 0.5 * (x + y)
-
-    ax.plot(
-        [x[0], y[0]],
-        [x[1], y[1]],
-        color=invalid_color,
-        linewidth=2.5,
-        linestyle="--",
-        zorder=3,
-    )
-
-    ax.scatter(
-        [x[0], y[0]],
-        [x[1], y[1]],
-        color=line_color,
-        s=50,
-        zorder=5,
-    )
-    ax.scatter(
-        [(1-lambda_slider.value)*x[0]+lambda_slider.value*y[0]],
-        [(1-lambda_slider.value)*x[1]+lambda_slider.value*y[1]],
-        color=line_color,
-        s=50,
-        zorder=5,
-    )
-
-    ax.text(x[0] - 0.2, x[1] + 0.12, r"$x$", fontsize=12)
-    ax.text(y[0] + 0.1, y[1] - 0.12, r"$y$", fontsize=12)
-
-    ax.set_title("Nonconvex set", fontsize=15)
-
-    for ax in axes:
-        ax.set_xlim(0, 3.1)
-        ax.set_ylim(0, 3.1)
-        ax.set_aspect("equal")
-        ax.set_xticks([])
-        ax.set_yticks([])
-
-        for spine in ax.spines.values():
-            spine.set_visible(False)
-
-    fig.tight_layout(w_pad=3)
-
-    fig
+def _(Circle, Polygon, blue, green, lambda_slider, np, plt, red):
+    _fig, _axes = plt.subplots(1, 2, figsize=(8, 3.8), layout="constrained")
+    _lam = lambda_slider.value
+    _style = dict(fc="#d6ede3", ec=green, lw=2)
+    _axes[0].add_patch(Circle((1.5, 1.5), 1.15, **_style))
+    _axes[1].add_patch(Polygon([(0.3,0.3),(2.8,0.3),(2.8,1.1),(1.1,1.1),
+                                (1.1,2.8),(0.3,2.8)], **_style))
+    for _i, _ax in enumerate(_axes):
+        _x, _y = np.array([[.7,2.4],[2.4,.7]] if _i else [[.95,1.9],[2.05,1.1]])
+        _z = (1-_lam)*_x + _lam*_y
+        _inside = not _i or min(_z) <= 1.1
+        _ax.plot(*np.stack([_x,_y]).T, "o-", color=blue)
+        if _i:
+            _ax.plot([1.1,2],[2,1.1], "--", color=red, lw=2)
+        for _p, _label in [(_x,"$x$"),(_y,"$y$")]:
+            _ax.annotate(_label, _p, (-13,-12), textcoords="offset points")
+        _ax.scatter(*_z, s=95, color=green if _inside else red, ec="white", zorder=4)
+        _ax.annotate(r"$z(\lambda)$", _z, (6,8), textcoords="offset points")
+        _ax.set(xlim=(0,3.2), ylim=(0,3.2), aspect="equal",
+                title=("L-shaped region" if _i else "Disk") + (" · inside" if _inside else " · outside"))
+        _ax.axis("off")
+    _fig
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    However, we also need a mathematical definition for the convexity to be able to determine whether a given set is convex.
+    The disk is convex, although its curved boundary cannot be described exactly by finitely many linear inequalities. LP feasible sets have a stronger geometric structure.
 
-    !!! definition "Convex set"
-
-        Let \(X\subseteq\mathbb{R}^n\). The set \(X\) is called *convex* if, for every \(x,y\in X\) and every \(\lambda\in[0,1]\),
-
-        \[
-        \lambda x+(1-\lambda)y\in X.
-        \]
-
-    Now we can show that the feasible set of the inequality form LP satisfies this definition. This definition is also saying the exact thing that the above figure is showing. You can see that by shifting the lambda parameter in the figure.
-
-    !!! proposition "Convexity of feasible set"
-
-        The feasible set of inequality form LP $\mathcal{F}=\{x\in\mathbb{R}^n\mid Ax\leq b\}$ is a convex set.
+    !!! proposition "Every LP feasible set is convex"
+        If two decisions are feasible, so is any convex combination of them.
 
     ???- proof "Proof"
-
-        Let \(\lambda\in[0,1]\) and \(x,y\in\mathcal F\) be arbitrary. By the definition of the feasible set,
-
+        Take \(x,y\in\mathcal F\) and \(0\le\lambda\le1\). Since \(Ax\le b\), \(Ay\le b\) and both weights are nonnegative, linearity gives
         \[
-            Ax\leq b
-            \qquad\text{and}\qquad
-            Ay\leq b.
+        \begin{aligned}
+        A((1-\lambda)x+\lambda y)&=(1-\lambda)Ax+\lambda Ay\\
+        &\le(1-\lambda)b+\lambda b=b.
+        \end{aligned}
         \]
+        Thus \(z(\lambda)\in\mathcal F\). The restriction \(0\le\lambda\le1\) matters. Moving beyond an endpoint makes one weight negative, so the inequality step need no longer hold.
 
-        Therefore,
+    ???- question "Mixing import plans ☠️"
+        The plans \((3100,100)\) and \((2200,1000)\) are feasible in Part I. Find their midpoint. Verify feasibility and compare its cost with the average cost of the two plans.
+    """)
+    return
 
-        \[
-            \begin{aligned}
-                A(\lambda x+(1-\lambda)y)
-                &=A(\lambda x)+A((1-\lambda)y)
-                &&\text{(Additivity)}\\
-                &=\lambda Ax+(1-\lambda)Ay
-                &&\text{(Homogeneity)}\\
-                &\leq\lambda b+(1-\lambda)b
-                &&\text{(Since }Ax\leq b,\ Ay\leq b\text{)}\\
-                &=b.
-            \end{aligned}
-        \]
 
-        Thus,
-
-        \[
-            A(\lambda x+(1-\lambda)y)\leq b,
-        \]
-
-        which implies that
-
-        \[
-            \lambda x+(1-\lambda)y\in\mathcal F.
-        \]
-
-        Since this holds for arbitrary \(x,y\in\mathcal F\) and \(\lambda\in[0,1]\), the feasible set \(\mathcal F\) is convex.
-
-    Convexity is a fundamental concept in mathematical optimization. One of the most important properties of convex optimization problems is that every *local optimum* is also a *global optimum*. This means that if we find a locally optimal solution, we can be certain that no other feasible solution has a better objective-function value.
-
-    Convexity therefore provides particularly strong mathematical guarantees about optimality and is one of the main reasons why convex optimization problems are often easier to analyze and solve than general nonconvex optimization problems. We are not going to work very much with general convex problems, but as shown the linear problems are subset of convex problems and therefore also benefit from the results about globality.
-
-    We have now shown that the feasible set of a linear optimization problem is always convex. As we will see, this property has important consequences for finding optimal solutions.
-
-    Convexity is not only a property of sets. We can also define convex and concave functions in a similar way.
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Convex and concave functions
 
     !!! definition "Convex and concave functions"
 
@@ -441,34 +214,49 @@ def _(mo):
         The function \(f\) is *convex* if, for every \(x,y\in X\) and \(\lambda\in[0,1]\),
 
         \[
-            f(\lambda x+(1-\lambda)y)
-            \leq \lambda f(x)+(1-\lambda)f(y).
+            f((1-\lambda)x+\lambda y)
+            \leq (1-\lambda)f(x)+\lambda f(y).
         \]
 
         Similarly, \(f\) is *concave* if
 
         \[
-            f(\lambda x+(1-\lambda)y)
-            \geq \lambda f(x)+(1-\lambda)f(y).
+            f((1-\lambda)x+\lambda y)
+            \geq (1-\lambda)f(x)+\lambda f(y).
         \]
 
         The function is *strictly convex* or *strictly concave* if the corresponding inequality is strict whenever \(x\neq y\) and \(\lambda\in(0,1)\).
 
     Geometrically, a convex function lies below or on the straight line segment connecting any two points on its graph. A concave function lies above or on the corresponding line segment.
 
-    Notice also that every linear function is both convex and concave, since the inequalities in the definition hold as equalities.
+    The dashed chord shows the weighted average of endpoint values. Compare it with the function value at the midpoint. For affine functions the two coincide for every weight, so every affine function is both convex and concave.
+    """)
+    return
 
-    !!! note "Testing convexity and concavity"
-        For twice differentiable functions of one variable, convexity and concavity can be determined using the second derivative.
 
-        Let \(f:I\to\mathbb{R}\) be a twice differentiable function defined on an open interval \(I\subseteq\mathbb{R}\). Then
+@app.cell(hide_code=True)
+def _(blue, np, plt, red):
+    _fig, _axes = plt.subplots(1,3,figsize=(9,2.9),layout="constrained")
+    _t = np.linspace(-1,1,101)
+    for _ax, _f, _name in zip(_axes, (_t**2,_t,-_t**2),
+                              ("Convex $x^2$", "Affine $x$", "Concave $-x^2$")):
+        _ax.plot(_t,_f,color=blue,lw=3)
+        _ax.plot([-1,1],_f[[0,-1]],"o--",color=red)
+        _ax.scatter(0,_f[50],color=blue,zorder=3)
+        _ax.scatter(0,(_f[0]+_f[-1])/2,ec=red,fc="none",s=90,zorder=4)
+        _ax.set(title=_name,xticks=[-1,0,1],yticks=[-1,0,1],ylim=(-1.25,1.25))
+        _ax.grid(alpha=.15)
+    _fig
+    return
 
-        - \(f\) is convex if and only if \(f''(x)\geq 0\) for all \(x\in I\).
-        - \(f\) is concave if and only if \(f''(x)\leq 0\) for all \(x\in I\).
 
-        Intuitively, convexity means that the slope of the function is nondecreasing, whereas concavity means that the slope is nonincreasing.
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    !!! note "Testing curvature"
+        For a twice differentiable function on an open interval, convexity is equivalent to \(f''\ge0\) throughout the interval, and concavity to \(f''\le0\). Thus a convex function has nondecreasing slope. A positive second derivative everywhere suffices for strict convexity, but \(x^4\) is strictly convex even though its second derivative vanishes at zero.
 
-        Note that for a linear function, \(f''(x)=0\) everywhere. Consequently, every linear function is both convex and concave.
+    A convex optimization problem minimizes a convex function or maximizes a concave function over a convex feasible set. Both the direction of optimization and the shape of the objective matter.
     """)
     return
 
@@ -478,189 +266,47 @@ def _(mo):
     mo.md(r"""
     ## Local and global optimizers
 
-    When solving an optimization problem, an important distinction is whether the solution is only optimal in its immediate surroundings or whether it is optimal over the entire feasible set.
-
-    !!! definition "Local and global maximizers"
-
-        Let \(f:\mathbb R^n\to\mathbb R\) be a function and let \(\mathcal F\subseteq\mathbb R^n\) be a nonempty feasible set. Consider a point \(x^*\in\mathcal F\).
-
-        The point \(x^*\) is a *local maximizer* of \(f\) over \(\mathcal F\) if there exists \(\varepsilon>0\) such that
-
+    !!! definition "Local and global minimizers"
+        Let \(f:\mathcal F\to\mathbb R\) and \(x^*\in\mathcal F\subseteq\mathbb R^n\). A **local minimizer** satisfies
         \[
-            f(x^*)\geq f(x)
+        f(x^*)\le f(x)\quad\text{for all }x\in\mathcal F\text{ with }\|x-x^*\|<\varepsilon
         \]
+        for some \(\varepsilon>0\). A **global minimizer** satisfies the inequality for every \(x\in\mathcal F\). Reverse the objective inequalities for maximizers.
 
-        for all \(x\in\mathcal F\) satisfying \(\|x-x^*\|<\varepsilon\).
+    The distance \(\|x-x^*\|\) measures the size of a change in the decision. For a single variable it is simply \(|x-x^*|\). At a boundary we compare only with nearby **feasible** decisions, just as we did for the generator at its capacity limit in Part I.
 
-        The point \(x^*\) is a *global maximizer* of \(f\) over \(\mathcal F\) if
-
-        \[
-            f(x^*)\geq f(x)
-            \qquad\text{for all }x\in\mathcal F.
-        \]
-
-        The corresponding definitions of local and global minimizers are obtained by reversing the inequalities.
-
-    In other words, a local maximizer gives the highest objective value within some neighborhood of the solution, whereas a global maximizer gives the highest value over the entire feasible set.
-
-    Every global maximizer is also a local maximizer, but the converse is not generally true. The figure below illustrates this difference.
+    Every global minimizer is local. The converse can fail even on an interval. The curve below has \(f(-1)=-1\) and \(f(1)=-5\). The shaded neighborhood below contains no better point than the left minimum, but the right minimum is lower.
     """)
     return
 
 
 @app.cell(hide_code=True)
-def _(np, plt):
-    # Function with a local and a global maximum
-    t_optima = np.linspace(-4, 4, 2000)
-
-    g_optima = (
-        1.2 * np.exp(-(t_optima + 1.6)**2 / 0.5)
-        + 2.2 * np.exp(-(t_optima - 1.4)**2 / 0.7)
-        - 0.03 * t_optima**2
-    )
-
-    # Identify local maxima from the sampled values
-    maxima_indices_optima = np.where(
-        (g_optima[1:-1] > g_optima[:-2])
-        & (g_optima[1:-1] > g_optima[2:])
-    )[0] + 1
-
-    # Identify the global and lower local maximum
-    global_idx_optima = np.argmax(g_optima)
-
-    local_idx_optima = min(
-        maxima_indices_optima,
-        key=lambda idx: g_optima[idx],
-    )
-
-    # Local and global maximizer coordinates
-    t_local_optima = t_optima[local_idx_optima]
-    g_local_optima = g_optima[local_idx_optima]
-
-    t_global_optima = t_optima[global_idx_optima]
-    g_global_optima = g_optima[global_idx_optima]
-
-    # Choose an epsilon-neighborhood around the local maximizer
-    epsilon_optima = 0.75
-    left_eps_optima = t_local_optima - epsilon_optima
-    right_eps_optima = t_local_optima + epsilon_optima
-
-    # Create the figure
-    fig_optima, ax_optima = plt.subplots(figsize=(9, 5))
-
-    ax_optima.plot(
-        t_optima,
-        g_optima,
-        color="tab:blue",
-        linewidth=2,
-    )
-
-    # Shade epsilon-neighborhood around the local maximizer
-    ax_optima.axvspan(
-        left_eps_optima,
-        right_eps_optima,
-        alpha=0.075,
-        color="tab:orange",
-    )
-
-    # Vertical dashed lines marking t* - epsilon and t* + epsilon
-    ax_optima.axvline(
-        left_eps_optima,
-        color="tab:orange",
-        linestyle="--",
-        linewidth=1.5,
-        alpha=.5
-    )
-    ax_optima.axvline(
-        right_eps_optima,
-        color="tab:orange",
-        linestyle="--",
-        linewidth=1.5,
-        alpha=.5
-    )
-
-    # Horizontal dotted line at g(t*)
-    ax_optima.axhline(
-        g_local_optima,
-        color="tab:orange",
-        linestyle=":",
-        linewidth=1.5,
-        alpha=.5
-    )
-
-    # Local maximizer
-    ax_optima.scatter(
-        t_local_optima,
-        g_local_optima,
-        color="tab:orange",
-        s=75,
-        zorder=5,
-        label="Local maximizer",
-    )
-
-    ax_optima.annotate(
-        "Local maximizer",
-        xy=(t_local_optima, g_local_optima),
-        xytext=(-140, 35),
-        textcoords="offset points",
-        zorder=6,
-        arrowprops=dict(arrowstyle="->"),
-    )
-
-    # Global maximizer
-    ax_optima.scatter(
-        t_global_optima,
-        g_global_optima,
-        color="tab:red",
-        s=75,
-        zorder=5,
-        label="Global maximizer",
-    )
-
-    ax_optima.annotate(
-        "Global maximizer",
-        xy=(t_global_optima, g_global_optima),
-        xytext=(25, -40),
-        textcoords="offset points",
-        zorder=6,
-        arrowprops=dict(arrowstyle="->"),
-    )
-
-    # Label epsilon-neighborhood
-    ax_optima.text(
-        t_local_optima,
-        ax_optima.get_ylim()[0] + 0.08 * (ax_optima.get_ylim()[1] - ax_optima.get_ylim()[0]),
-        r"$(x^*-\varepsilon,\; x^*+\varepsilon)$",
-        ha="center",
-        color="tab:orange",
-        fontsize=11,
-    )
-
-    ax_optima.text(
-        t_local_optima - 1.9,
-        g_local_optima - 0.35,
-        r"$f(x)\leq f(x^*)$" "\n" r"for nearby $x$",
-        color="tab:orange",
-        fontsize=11,
-        bbox=dict(boxstyle="round", alpha=0.1),
-    )
-
-    # Formatting
-    ax_optima.set_xlabel(r"$x$")
-    ax_optima.set_ylabel(r"$f(x)$")
-    ax_optima.set_title("Local and global maximizers")
-    ax_optima.grid(alpha=0.25)
-    ax_optima.legend()
-
-    fig_optima.tight_layout()
-
-    fig_optima
+def _(blue, green, np, plt, red):
+    _x = np.linspace(-1.6,1.6,801)
+    # The derivative is 12(x+1)(x-1)(x+1/4), so the minima are at ±1.
+    def _f(t):
+        return 3*t**4 + t**3 - 6*t**2 - 3*t
+    _fig, _ax = plt.subplots(figsize=(8,3.8),layout="constrained")
+    _ax.plot(_x,_f(_x),color=blue,lw=2)
+    _ax.axvspan(-1.5,-.5,color=green,alpha=.12)
+    _ax.hlines(_f(-1),-1.5,-.5,color=green,ls=":")
+    for _p,_label,_color in [(-1,"Local minimum",green),(1,"Global minimum",red)]:
+        _ax.scatter(_p,_f(_p),color=_color,zorder=3)
+        _ax.annotate(_label,(_p,_f(_p)),(0,-18),textcoords="offset points",
+                     ha="center",color=_color)
+    _ax.set(ylim=(-7,6),xlim=(-1.7,1.7),xlabel="$x$",ylabel="$f(x)$",
+            title="Minimizing a nonconvex function")
+    _ax.set_xticks([-1.5,-1,-.5,0,1],[r"$x^*-\delta$","$x^*$",r"$x^*+\delta$","0","1"])
+    _ax.grid(alpha=.15)
+    _fig
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    The example above has a convex domain but a nonconvex objective. What prevents a similar situation in a convex minimization problem? If a better decision existed, moving even a small fraction of the way toward it would improve the objective. Convexity of the set keeps the move feasible. Convexity of the function guarantees the improvement.
+
     !!! proposition "Local and global optimality in convex optimization"
 
         Let \(\mathcal F\subseteq\mathbb R^n\) be a nonempty convex feasible set.
@@ -701,13 +347,21 @@ def _(mo):
 
         whenever \(0<\lambda<1\).
 
-        However, by choosing \(\lambda\) sufficiently small, we can make \(z\) arbitrarily close to \(x^*\). This contradicts the assumption that \(x^*\) is a local minimizer.
+        In fact, \(\|z-x^*\|=\lambda\|y-x^*\|\). Choosing \(0<\lambda<\min\{1,\delta/\|y-x^*\|\}\) puts this better feasible decision inside the local neighborhood, a contradiction.
 
         Therefore, every local minimizer must also be a global minimizer.
 
-    Convexity is therefore particularly important in optimization: if we find a local optimum of a convex optimization problem, we know that no better feasible solution exists elsewhere.
+    ???- question "Why does strict convexity guarantee uniqueness? ☠️☠️☠️"
+        Suppose two distinct global minimizers exist. What does strict convexity imply about their midpoint?
 
-    Since linear functions are both convex and concave, and the feasible sets of linear optimization problems are convex, linear programs also benefit from this guarantee. We will not study general convex optimization in detail, but these results help explain why linear optimization problems have such useful mathematical properties.
+    ???- proof "Uniqueness under strict convexity"
+        If \(u\ne v\) both minimize \(f\) with value \(f^*\), their midpoint is feasible. Strict convexity gives
+        \[
+        f((u+v)/2)<\tfrac12 f(u)+\tfrac12 f(v)=f^*,
+        \]
+        a contradiction. By applying the same argument to \(-f\) for strict concavity and maximization problem.
+
+    Every LP has the local-to-global guarantee because its feasible set is convex and its objective is affine. Strict convexity is sufficient for uniqueness in minimization, but the original import problem has a unique optimum even with a linear objective.
     """)
     return
 
@@ -715,22 +369,37 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Feasibility and uniqueness
+    ## Feasibility, boundedness and uniqueness
 
-    We have already seen a problem that doesn't have a solution. In part I, the electricity example doen't have a solution when the transfer of energy from sweden was set to be 2100 MWh. In that case we get that \( 2100\text{ MWh}+1000\text{ MWh}=3100\text{ MWh}\ngeq 3200\text{MWh}\). In this case it was straight forward to see that the problem cannot have a solution.
+    For an LP with finitely many non-strict linear constraints, ask three questions in order.
 
-    In a similar fashion, an optimization problem could have in some cases many solutions that all yield equal objective values. Let's consider a problem of form
+    1. **Is any decision feasible?** If the feasible set is empty, the LP is infeasible.
+    2. **Can the objective improve indefinitely?** If so, the LP is unbounded. Otherwise a feasible LP attains its finite optimum.
+    3. **How many decisions attain that value?** There is either one optimal decision or infinitely many.
 
+    For example, \(\min_{x\ge0}(-x)\) is unbounded because \(-x\to-\infty\) as \(x\to\infty\).
+
+    ???- question "Unbounded set or unbounded objective? ☠️☠️"
+        Compare minimizing and maximizing \(x\) on \([0,\infty)\). Which problem has a finite optimum? What does this tell you about the feasible set?
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### When a whole edge is optimal
+
+    Consider
     \[
-        \begin{aligned}
-            \max_x& \;x_1+x_2\\
-            \text{s.t.}& \\
-            & 5x_1+5x_2\leq 6 \\
-            & x_1,x_2\geq 0
-        \end{aligned}
+    \begin{aligned}
+    \max_{x\in\mathbb R_+^2}\quad &x_1+x_2\\
+    \text{subject to}\quad &5x_1+5x_2\le6.
+    \end{aligned}
     \]
+    Here \(\mathbb R_+^n=\{x\in\mathbb R^n\mid x_i\ge0,\ i=1,\ldots,n\}\).
 
-    You can find the optimum of the problem by using the slider. Let $Z=x_1+x_2$ denote the objective function. You can shift the level of the objective using the slider and see that the optimum for the problem if attained at any point that belongs to a set \(\{x\in\mathbb{R}_+^2\mid x_1+x_2=6/5\}\), where \(\mathbb{R}_+^2\) is the first quadrant of the plane and more generally \(\mathbb{R}_+^n=\{x\in\mathbb{R}^n\mid x_i\geq 0 \text{ for all }0\leq i\leq n\}\).
+    Move the contour \(x_1+x_2=Z\). How high can you raise \(Z\) before the line loses contact with the triangle?
     """)
     return
 
@@ -741,7 +410,7 @@ def _(mo):
         start=0.0,
         stop=2.0,
         step=0.2,
-        value=0.2,
+        value=1.2,
         show_value=True,
         label="Objective function value Z"
     )
@@ -750,89 +419,107 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(np, nu_slider, plt):
-    non_unique_fig, non_unique_ax = plt.subplots()
-
-    nu_domain = np.linspace(0,6/5,100)
-
-    non_unique_ax.plot(
-        [0, 6/5],
-        [6/5, 0]
-    )
-
-    non_unique_ax.fill_between(
-        nu_domain,
-        6/5-nu_domain,
-        alpha=.2
-    )
-
-    non_unique_ax.set_xlim(0,7/5)
-    non_unique_ax.set_ylim(0,7/5)
-
-    non_unique_ax.plot(
-        [0, nu_slider.value],
-        [nu_slider.value, 0],
-        linestyle="dashed",
-        color= "green" if nu_slider.value==6/5 else "red"
-    )
-
-    non_unique_ax.set_title("LP problem with non-unique solution")
-    non_unique_ax.set_xlabel(r"$x_1$")
-    non_unique_ax.set_ylabel(r"$x_2$")
-
-    non_unique_fig
+def _(blue, green, np, nu_slider, plt, red):
+    _z = nu_slider.value
+    _bound = 6/5
+    _best = np.isclose(_z, _bound)
+    _label, _color = (("Optimal", green) if _best else
+                      ("Feasible but suboptimal", blue) if _z < _bound else ("Unattainable", red))
+    _fig, _ax = plt.subplots(figsize=(5.6,4.2), layout="constrained")
+    _ax.fill([0,_bound,0],[0,0,_bound],color="#d6ede3",ec=green,label="Feasible set")
+    _ax.plot([0,_z],[_z,0],color=_color,ls="-" if _best else "--",lw=4 if _best else 2,
+             label="Optimal edge" if _best else "Objective contour")
+    if _z == 0:
+        _ax.scatter(0,0,color=blue,zorder=3)
+    _ax.set(xlim=(-.05,1.45),ylim=(-.05,1.45),aspect="equal",xlabel="$x_1$",ylabel="$x_2$",
+            title=f"Z = {_z:.1f} · {_label}")
+    _ax.legend(loc="upper left",bbox_to_anchor=(1,1))
+    _fig
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Let's now take another look at the electricity model from the previous part. This time the optimization problem is formulated as an abstrct model in the inequality form. The abstract model is produced by the `electricity_model()` function below.
+    Dividing the constraint by five gives \(Z\le6/5\). Every point between \((0,1.2)\) and \((1.2,0)\), including both endpoints, attains \(Z^*=1.2\).
+
+    ???- question "Can an LP have exactly two optimal solutions? ☠️☠️"
+        Let \(u\ne v\) be optimal. Evaluate the objective at their convex combinations.
+
+    !!! proposition "The set of optimal LP decisions is convex"
+        If \(c^\top u=c^\top v=z^*\), then \(w=(1-\lambda)u+\lambda v\) is feasible for every \(\lambda\in[0,1]\), and
+        \[
+        c^\top w=(1-\lambda)c^\top u+\lambda c^\top v=z^*.
+        \]
+        Two distinct optimal decisions therefore give infinitely many others. The solver may return any one of them.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Applying the matrix formulation
+
+    For the Part I electricity problem, use \(x=(x_S,x_E)^\top\) and \(c=(40,60)^\top\). The supply requirement, two capacity limits and two nonnegativity bounds give
+    \[
+    \underbrace{\begin{bmatrix}
+    -1&-1\\1&0\\0&1\\-1&0\\0&-1
+    \end{bmatrix}}_{A}
+    \underbrace{\begin{bmatrix}x_S\\x_E\end{bmatrix}}_x
+    \le
+    \underbrace{\begin{bmatrix}-3200\\3100\\1000\\0\\0\end{bmatrix}}_b.
+    \]
+    Check the first row by multiplying it by \(-1\). There are \(m=5\) rows and \(n=2\) columns.
+
+    For example, substituting the original plan \(x=(3100,100)^\top\) gives
+    \[
+    b-Ax=(0,0,900,3100,100)^\top.
+    \]
+    These are the slacks in row order. Every entry is nonnegative, so the plan is feasible. The zeros identify the binding supply requirement and Swedish capacity. The last two entries tell us how far each import quantity is above zero.
+
+    Part I built a Pyomo `ConcreteModel` for one numerical instance. Here an `AbstractModel` defines the indexed variables, sums and inequalities once. Supplying different data creates new instances without rewriting the rules.
     """)
     return
 
 
 @app.cell
 def _(pyo):
-    def electricity_model():
-        # Initiate abstract Pyomo model
-        model = pyo.AbstractModel()
+    def create_lp_model():
+        lp = pyo.AbstractModel()
+        lp.M = pyo.Set()  # Rows
+        lp.N = pyo.Set()  # Columns
+        lp.A = pyo.Param(lp.M, lp.N)
+        lp.b = pyo.Param(lp.M)
+        lp.c = pyo.Param(lp.N)
+        lp.x = pyo.Var(lp.N, within=pyo.Reals)
 
-        # Initiate problem dimensions, parameters, and variables
-        model.N = pyo.Set()
-        model.M = pyo.Set()
-        model.c = pyo.Param(model.N)
-        model.A = pyo.Param(model.M, model.N)
-        model.b = pyo.Param(model.M)
+        def row(m, i):
+            return sum(m.A[i,j] * m.x[j] for j in m.N) <= m.b[i]
 
-        model.x = pyo.Var(model.N, within=pyo.NonNegativeReals)
+        def cost(m):
+            return sum(m.c[j] * m.x[j] for j in m.N)
 
-        # Define the constraints based on matrix A, variable x and vector b 
-        def con_rule(model, m):
-            return sum(model.A[m,i]*model.x[i] for i in model.N) >= model.b[m]
-        model.con = pyo.Constraint(model.M, rule=con_rule)
+        lp.constraints = pyo.Constraint(lp.M, rule=row)
+        lp.obj = pyo.Objective(rule=cost, sense=pyo.minimize)
+        return lp
 
-        # Define the objective function
-        def obj(model):
-            return sum(model.c[i]*model.x[i] for i in model.N)
-        model.obj = pyo.Objective(rule=obj, sense=pyo.minimize)
-
-        return model
-
-    return (electricity_model,)
+    return (create_lp_model,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The `create_parameters(A, b, c, M, N)` function is just a helper function that takes the parameters of an inequality form LP problem and turns those into a format that the Pyomo understands.
+    The helper converts NumPy arrays into indexed Pyomo data. Python counts from zero, so the first mathematical row has index 0.
     """)
     return
 
 
 @app.function
-def create_parameters(A, b, c, M, N):
-    # Helper function to format the data for Pyomo
+def create_parameters(A, b, c):
+    M, N = A.shape
+    if b.shape != (M,) or c.shape != (N,):
+        raise ValueError("Incompatible LP dimensions")
     return {
         None: {
             "N": {None: list(range(N))},
@@ -850,170 +537,177 @@ def create_parameters(A, b, c, M, N):
 
 @app.cell
 def _(np):
-    # Write the problem formulation in the inequality form
-    c = np.array([40., 60.])
-    # Note that we need to multiply the greater than or equal
-    # inequalities by -1, since we can only use less than or equal
-    # in the Pyomo formulation
-    A = np.array(
-        [
-            [1., 1.],
-            [-1., 0.],
-            [0., -1.]
-        ]
-    )
-    # Set the constraint values
-    b = np.array([3200., -3100., -1000.])
-    # Get the problem dimensions M=3 (number of constraints) and N=2
-    # (number of variables)
-    M, N = np.shape(A)
-    return A, M, N, b, c
+    # Use Ax <= b throughout. Each row encodes one constraint.
+    A = np.array([[-1,-1], [1,0], [0,1], [-1,0], [0,-1]])
+    b = np.array([-3200, 3100, 1000, 0, 0])
+    c = np.array([40, 60])
+    return A, b, c
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Now we can solve the problem similarly as in the previous part, and the solver returns the same solution as expected.
+    ### Original import limits
+
+    We solve each instance with HiGHS. Using `load_solutions=False` lets us inspect the termination condition before loading any values. Pyomo can handle either inequality direction. We choose the same direction in every row so the code mirrors the mathematics. In this model, changing a limit changes only the data. The reported cost is in euros for one hour.
     """)
     return
 
 
 @app.cell
-def _(A, M, N, b, c, electricity_model, pyo):
-    # Define the model
-    model = electricity_model()
+def _(A, b, c, create_lp_model, mo, pyo):
+    model = create_lp_model()
 
-    # Instantiate a concrete Pyomo model from the abstract definition
-    instance = model.create_instance(
-        create_parameters(
-            A,
-            b,
-            c,
-            M,
-            N
-        )
-    )
+    def solve_lp(A, b, c):
+        problem = model.create_instance(create_parameters(A, b, c))
+        result = pyo.SolverFactory("highs").solve(problem, load_solutions=False)
+        if pyo.check_optimal_termination(result):
+            problem.solutions.load_from(result)
+        return problem, result.solver.termination_condition
 
-    # Solve the model using HiGHS solver
-    solver = pyo.SolverFactory("highs")
-    results = solver.solve(instance)
-    return model, results
+    def report_lp(problem, status):
+        if status != pyo.TerminationCondition.optimal:
+            return mo.md(f"**Solver status — {status}**")
+        return mo.md(f"""
+    | Sweden (MWh) | Estonia (MWh) | Minimum cost | Status |
+    |---:|---:|---:|---|
+    | {problem.x[0].value:,.0f} | {problem.x[1].value:,.0f} | €{pyo.value(problem.obj):,.0f} | {status} |
+    """)
+
+    instance, status_original = solve_lp(A, b, c)
+    return instance, report_lp, solve_lp, status_original
 
 
 @app.cell
-def _(results):
-    results
+def _(instance, report_lp, status_original):
+    report_lp(instance, status_original)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Let's now see what happens when we give the solver an infeasible version of the electricity problem.
+    ### Reduced Swedish capacity
+
+    Reduce the Swedish limit to 2,100 MWh. Which entry of the right-hand side changes?
     """)
     return
 
 
 @app.cell
-def _(A, M, N, c, model, np, pyo):
-    # Reinstantiate the model with different constraints
-    instance_infeasible = model.create_instance(
-        create_parameters(
-            A,
-            np.array([3200., -2100., -1000.]),
-            c,
-            M,
-            N
-        )
-    )
-
-    solver_infeasible = pyo.SolverFactory("highs")
-    # Solve the model using load_solutions=False not to throw NoFeasibleSolutionError
-    results_infeasible = solver_infeasible.solve(instance_infeasible, load_solutions=False)
-    return instance_infeasible, results_infeasible
+def _(A, b, c, solve_lp):
+    b_reduced = b.copy()
+    b_reduced[1] = 2100
+    instance_infeasible, status_reduced = solve_lp(A, b_reduced, c)
+    return b_reduced, instance_infeasible, status_reduced
 
 
 @app.cell
-def _(results_infeasible):
-    results_infeasible.solver.termination_condition
+def _(instance_infeasible, report_lp, status_reduced):
+    report_lp(instance_infeasible, status_reduced)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The solver would throw an error if we wouldn't use the `load_solution=False` flag. Now we are able to check the termination condition, which confirms the infesibility. We can also take a look at the problem in plane as before.
+    The feasible set is empty. Together the suppliers can deliver only \(2100+1000=3100\) MWh. Even at both limits, the plan falls 100 MWh short. The figure zooms in on the gap between the capacity region and the minimum purchase requirement.
     """)
     return
 
 
 @app.cell(hide_code=True)
-def _(instance_infeasible, mo, plot_lp_2d):
-    fig_if, ax_if = plot_lp_2d(
-        instance_infeasible,
-        xlim=(0, 3500),
-        ylim=(0, 3500),
-        var_labels={
-            "x[0]": r"$x_S$",
-            "x[1]": r"$x_E$",
-        },
-        title="Electricity LP withouth a solution"
-    )
-
-    mo.mpl.interactive(fig_if)
+def _(b_reduced, blue, green, np, plt, red):
+    _fig, _ax = plt.subplots(figsize=(7,4.6), layout="constrained")
+    _s, _e = b_reduced[1:3]
+    _x = np.array([1750,2500])
+    _need = -b_reduced[0] - _x
+    _ax.fill_between([_x[0],_s], 650, _e, color="#c6e4ee", label="Within both limits")
+    _ax.fill_between(_x, _need, 1450, color="#d6ede3", label="Sufficient imports")
+    _ax.plot(_x,_need,color=green)
+    _ax.plot([1750,_s,_s],[_e,_e,650],color=blue)
+    _top = -b_reduced[0]-_s
+    _ax.annotate("",(_s,_top),(_s,_e),arrowprops=dict(arrowstyle="<->",color=red,lw=2))
+    _ax.text(_s-15, (_top+_e)/2, f"{_top-_e} MWh short", ha="right",va="center",color=red)
+    _ax.set(xlim=_x,ylim=(700,1350),aspect="equal",xlabel="Swedish imports (MWh)",
+            ylabel="Estonian imports (MWh)",title="Infeasible electricity imports")
+    _ax.legend(loc="upper left",bbox_to_anchor=(1,1))
+    _fig
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(f"""
-    The model is infeasible because the required import load is not possible due to insufficient transfer capacity. In the above plot we can see that the infeasible set is empty.
+    mo.md(r"""
+    ### Equal prices and additional capacity
 
-    Now, let's imagine that we get a new 700 MW transfer cable built between Finland and Estonia. At the same time the electricity price in Sweden rises to par with Estonia, so that both are now at 60 $/MWh. As a consequence we get a non-unique solution for our electricity optimization problem, analogously to the toy example previously. Below you can see the graphical solution to the electricity problem. Even though the optimizer chooses the optimum allocation to be 1500 MWh from Sweden and 1700 MWh from Estonia, we can clearly see that any point on the edge would give us the same value and thus be a solution to the optimization problem.
+    Restore Sweden's limit to 3,100 MWh and raise its price to match Estonia's €60/MWh. Every allocation meeting demand exactly now costs \(60\times3200=€192\,000\). With the original limits, Swedish imports can range from 2,200 to 3,100 MWh at that cost.
 
-    Problems in higher dimensions are of course not as easy to distinguish to have multiple solutions. We will see in the next lecture how we can still find out if the solution we have found is unique.
+    Now suppose a new 700 MW cable raises Estonia's limit to 1,700 MWh over the hour. Equal prices make suppliers interchangeable at the margin. The cable expands the range of optimal allocations:
+    \[
+    \mathcal X^*=\{(x_S,3200-x_S)\mid1500\le x_S\le3100\}.
+    \]
+    To check the endpoints, subtract the maximum Estonian import from the requirement. Sweden must supply at least \(3200-1700=1500\) MWh. At the other endpoint Sweden supplies its full capacity and Estonia supplies the remaining 100 MWh. Moving along the edge replaces one MWh from one supplier with exactly one from the other, at zero change in cost.
+
+    HiGHS reports one allocation. An optimal termination status alone cannot establish uniqueness.
     """)
     return
 
 
 @app.cell
-def _(A, M, N, model, np, pyo):
-    # Reinstantiate the model with different constraint and different objective
-    instance_nonunique = model.create_instance(
-        create_parameters(
-            A,
-            np.array([3200., -3100., -1700.]),
-            np.array([60.,60.]),
-            M,
-            N
-        )
-    )
-
-    solver_nonunique = pyo.SolverFactory("highs")
-    results_nonunique = solver_nonunique.solve(instance_nonunique, load_solutions=True)
-    return instance_nonunique, results_nonunique
+def _(A, b, np, solve_lp):
+    b_expanded = b.copy()
+    b_expanded[2] = 1700
+    equal_prices = np.array([60, 60])
+    instance_nonunique, status_equal = solve_lp(A, b_expanded, equal_prices)
+    return b_expanded, instance_nonunique, status_equal
 
 
 @app.cell
-def _(results_nonunique):
-    results_nonunique
+def _(instance_nonunique, report_lp, status_equal):
+    report_lp(instance_nonunique, status_equal)
     return
 
 
 @app.cell(hide_code=True)
-def _(instance_nonunique, mo, plot_lp_2d):
-    fig_nu, ax_nu = plot_lp_2d(
-        instance_nonunique,
-        xlim=(0, 3500),
-        ylim=(0, 3500),
-        var_labels={
-            "x[0]": r"$x_S$",
-            "x[1]": r"$x_E$",
-        },
-        title="Electricity LP-solution with new objective and constraints"
-    )
+def _(
+    b_expanded,
+    blue,
+    green,
+    instance_nonunique,
+    np,
+    plt,
+    pyo,
+    red,
+    status_equal,
+):
+    _fig, _ax = plt.subplots(figsize=(8,5.5),layout="constrained")
+    _s, _e = b_expanded[1:3]
+    _d = -b_expanded[0]
+    _x = np.array([_d-_e,_s])
+    _y = _d-_x
+    _ax.fill([*_x,_s], [*_y,_e], fc="#d6ede3",ec=green,label="Feasible region")
+    _ax.plot(_x,_y,lw=4,color=blue,label="All optimal plans")
+    _ax.scatter(_x,_y,fc="white",ec=blue,s=90,zorder=3)
+    if status_equal == pyo.TerminationCondition.optimal:
+        _ax.scatter(instance_nonunique.x[0].value,instance_nonunique.x[1].value,
+                    marker="*",color=red,s=145,zorder=4,label="HiGHS solution")
+    _ax.set(xlim=(1250,3350),ylim=(0,1900),aspect="equal",xlabel="Swedish imports (MWh)",
+            ylabel="Estonian imports (MWh)",title="Every plan on the blue edge costs €192,000")
+    _ax.legend(loc="lower left")
+    _ax.grid(alpha=.15)
+    _fig
+    return
 
-    mo.mpl.interactive(fig_nu)
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ???- question "How far can imports vary at the optimum? ☠️☠️☠️"
+        Fix the optimal cost by adding \(c^\top x=z^*\) to the original constraints. Minimize and then maximize \(x_S\) over that set. Why do different answers rule out uniqueness? How would you check uniqueness for a model with many variables?
+
+    Part III asks how much a change in a constraint is worth. Would extra Swedish capacity save as much at equal prices as it did in Part I?
+    """)
     return
 
 
