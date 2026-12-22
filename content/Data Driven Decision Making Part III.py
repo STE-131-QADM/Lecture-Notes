@@ -3604,10 +3604,12 @@ def _(mo):
     These requests come from a simulated water balance for a hypothetical farm. Additional scenarios can reduce sampling noise, but they cannot correct a misspecified model.
 
     Throughout we were trying to embed the inherent uncertainty that we have about the future to our model. To some extent the current model takes this into account and we are able to say something about the uncertainty by different simulations. However, there also exists better ways to do this. Would we have time, we would next talk about how we can naturally take the uncertainty into account by doing Bayesian computations. Unfortunately we won't have time to do that, but if you find the topic interesting you can find more information about that for example from
+
     - [Bayesian Data Analysis](https://sites.stat.columbia.edu/gelman/book/), by Andrew Gelman, John Carlin, Hal Stern, David Dunson, Aki Vehtari, and Donald Rubin.
     - [Statistical Rethinking](https://xcelab.net/rm/), by Richard McElreath
 
     There exists also brilliant, less formal, resources scattered throughout the ether. Some such that are related to the topics in this lecture, or otherwise interesting are
+
     - [A Bayesian decision theory workflow](https://daniel-saunders-phil.github.io/imagination_machine/posts/a-bayesian-decision-theory-workflow/), by Daniel Saunders
     - [From Forecasts to Decisions: Inventory Planning with Probabilistic Programming](https://juanitorduz.github.io/forecast_to_decision/), by Juan Camilo Orduz
     - And the sequel [From Forecasts to Policies: Inventory Planning with Lead Times](https://juanitorduz.github.io/forecast_to_policy/), by Juan Camilo Orduz
