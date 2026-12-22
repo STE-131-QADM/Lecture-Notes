@@ -36,67 +36,20 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _():
-    from pathlib import Path
-    from urllib.request import urlretrieve
-    import importlib
-    import importlib.util
-    import sys
-
-    # Determine whether the local plotting module is available
-    local_paths = [
-        Path("utils/plot_lp_2d.py"),
-        Path("content/utils/plot_lp_2d.py"),
-    ]
-
-    local_path = next(
-        (p for p in local_paths if p.is_file()),
-        None,
-    )
-
-    if local_path is not None:
-        # Local notebook or marimo-book build
-        # No static import for marimo's dependency scanner to detect
-        parent_dir = local_path.parent.parent.resolve()
-        if str(parent_dir) not in sys.path:
-            sys.path.insert(0, str(parent_dir))
-
-        plot_lp_2d = importlib.import_module(
-            "utils.plot_lp_2d"
-        ).plot_lp_2d
-
-    else:
-        # Molab: download the source file from GitHub
-        url = (
-            "https://raw.githubusercontent.com/"
-            "STE-131-QADM/Lecture-Notes/"
-            "main/content/utils/plot_lp_2d.py"
-        )
-
-        module_path = Path("/tmp/ste131_plot_lp_2d.py")
-        urlretrieve(url, module_path)
-
-        spec = importlib.util.spec_from_file_location(
-            "ste131_plotting",
-            module_path,
-        )
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[spec.name] = module
-        spec.loader.exec_module(module)
-
-        plot_lp_2d = module.plot_lp_2d
-    return (plot_lp_2d,)
+def _(mo):
+    # One-hour procurement scenario. Prices are illustrative (€/MWh).
+    price_S, price_E = 40, 60
+    requirement, capacity_E = 3200, 1000
+    capacity_S = mo.ui.slider(2000, 3100, step=100, value=3100,
+                              label="Swedish import limit (MWh)", show_value=True)
+    return capacity_E, capacity_S, price_E, price_S, requirement
 
 
 @app.cell
 def _():
     import marimo as mo
-    import numpy as np
     import pyomo.environ as pyo
     import matplotlib.pyplot as plt
-    import matplotlib.colors as colors
-    import matplotlib.cm as cm
-    import highspy
 
     return mo, plt, pyo
 
@@ -104,15 +57,13 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    This first part of the course introduces the basic ideas of mathematical optimization. In an optimization problem, we choose between a set of possible alternatives in order to maximize or minimize some quantity of interest. This quantity is described by an *objective function*. For example, a firm might seek to maximize profit, whereas a transportation company might seek to minimize operating costs or emissions. At least the goal would usually be to minimize the emissions for any given level of costs or vice versa.
+    Optimization means choosing among alternatives to maximize or minimize an *objective function*. A firm might maximize profit, or a transport operator might minimize emissions subject to a spending limit.
 
-    We denote the decision variables by \(x\) and the objective function by \(f\). In general, \(x\) may contain several decision variables, in which case we can think of \(x\) as a column vector. An optimization problem can then be expressed informally as
+    A useful starting point is to separate what we control from what we take as given. An electricity producer might choose the amount to generate while taking the market price as given. The amount is then a *decision variable* and the price is a *parameter*. Changing the price creates a new instance of the same decision problem.
 
-    \[
-    \text{choose }x\text{ so that }f(x)\text{ is as large or as small as possible}.
-    \]
+    We write \(x\) for the decision variable (or a column vector of decisions) and \(f(x)\) for the objective value. *Constraints* describe which decisions are allowed.
 
-    You may already have encountered optimization problems in calculus, where conditions such as \(f'(x)=0\) are used to identify candidate points for minima or maxima of simple functions. In most practical decision problems, however, not every possible value of \(x\) is allowed. The decisions must also satisfy various restrictions, which we represent mathematically as *constraints*.
+    In calculus, \(f'(x)=0\) identifies candidates for an interior optimum of a differentiable function of one variable. What happens when the best decision lies on a boundary?
     """)
     return
 
@@ -150,42 +101,11 @@ def _(mo):
 
     These properties are called *additivity* and *homogeneity*, respectively. They also have natural interpretations in many applied models.
 
-    !!! note "Homogenous function"
-        Homogeneity is actually a slightly more general property, and homogeneity as described above is said to be first degree homogeneity. In general \(f\) is homogenous of degree \(k\in\mathbb{Z}\) if
-
-        \[
-            f(\alpha x)=\alpha^kf(x)
-        \]
-
-        for every \(x\) and \(\alpha\neq 0\). In these notes homogeneity will refer to the homogeneity of degree one unless otherwise stated. As an example of function that is homogenous (of degree \(k\)) but not linear you can consider the following function \(f(x)=x^k\).
+    !!! note "Linear and affine functions"
+        For a single variable, a linear function is a straight line through the origin. For several variables, a linear function has the form \(f(x)=c^\top x=\sum_i c_i x_i\), where each coefficient \(c_i\) is fixed. In particular, \(f(0)=0\). Adding a constant gives an affine function \(g(x)=c^\top x+d\). Linear optimization permits affine expressions. A constant in the objective shifts its value without changing the best decisions, and constants in constraints can be moved to the right-hand side.
 
     ???- question "Equivalence of the definitions ☠️☠️"
-
-        Recall that a function \(f:\mathbb{R}^n\to\mathbb{R}\) is linear if
-
-        $$
-        f(\alpha x+\beta y)
-        =
-        \alpha f(x)+\beta f(y)
-        $$
-
-        for all \(x,y\in\mathbb{R}^n\) and \(\alpha,\beta\in\mathbb{R}\).
-
-        **Show that \(f\) is linear if and only if it is both additive and homogeneous; that is,**
-
-        $$
-        f(x+y)=f(x)+f(y)
-        $$
-
-        **and**
-
-        $$
-        f(\alpha x)=\alpha f(x).
-        $$
-
-        Your proof should establish both directions of the equivalence.
-
-        Note that this means that we could have given the defintion of linearity just as well by saying that "A function $f$ if linear if it is additive and homogenous."
+        Prove both directions of the equivalence above. Which choices of \(\alpha\) and \(\beta\) give additivity and homogeneity? For the reverse direction, apply the two properties successively.
 
     Consider, for example, an electricity producer selling electricity at a given market price during a particular time period. Let \(x\) denote the amount of electricity sold during this period, measured in MWh, and let \(p\) denote the price received for electricity, measured in €/MWh. If we assume that the producer can sell electricity at the same price \(p\) regardless of the amount sold, its revenue is
 
@@ -243,7 +163,9 @@ def _(mo):
 
     However, notice that the linearity of \(R(x)=px\) follows from an important modelling assumption: the price \(p\) is treated as constant and independent of the amount sold. Whether this is a reasonable assumption depends on the application. Mathematical optimization does not determine whether an assumption is realistic. Rather, it determines the best decision conditional on the mathematical model we have chosen.
 
-    The field of mathematical optimization is vast and extends far beyond linear models. Many problems involve nonlinear relationships, discrete decisions, uncertainty, or decisions made over time. During this course, we will encounter some of these more complicated models as well. Linear optimization nevertheless provides an important starting point because it introduces many of the central ideas that recur throughout mathematical optimization. It is also highly useful in many decision making applications despite its assumptions.
+    The distinction between variables and parameters is important here. If we could choose both the price and the quantity sold, the product \(px\) would involve two decision variables. Doubling both would multiply revenue by four, violating homogeneity of degree one.
+
+    For comparison, \(f(x)=x^2\) is homogeneous of degree two because \(f(\alpha x)=\alpha^2 f(x)\). Doubling the input quadruples the output, so this function is nonlinear.
     """)
     return
 
@@ -255,7 +177,7 @@ def _(mo):
 
     An electricity producer may want to sell more electricity, but it cannot simply supply an unlimited amount of electricity to the grid. Depending on the generation technology, production may be constrained by the availability of wind or solar energy, or by the technical capacity of a nuclear, hydroelectric, or thermal power plant.
 
-    Let \(G\) denote the set of available generators and let \(\bar{x}_g\) denote the maximum amount of electricity that generator \(g\in G\) can produce during the considered time period. The production of generator \(g\) must then satisfy
+    Let \(G\) denote the set of available generators and let \(\bar{x}_g\) denote the maximum amount of electricity that generator \(g\in G\) can produce during the period. The production of generator \(g\) must then satisfy
 
     \[
     x_g\leq \bar{x}_g.
@@ -263,7 +185,7 @@ def _(mo):
 
     For wind and solar generation, \(\bar{x}_g\) should be interpreted as the generation capacity available under the prevailing weather conditions, rather than simply the installed capacity of the generator.
 
-    Let us also assume that the producer cannot consume electricity from the grid or store electricity. Production must therefore be nonnegative, giving the constraint
+    Assume all generation is sold, with no storage, losses or purchases from the grid. Then production and sales coincide, and the feasible production levels satisfy
 
     \[
     0\leq x_g\leq\bar{x}_g.
@@ -281,46 +203,22 @@ def _(mo):
     \right\}.
     \]
 
-    In this case the constraint is just one dimensional, and the feasible set is an interval of the real line as the figure below shows.
+    In this case the constraint is just one-dimensional, and the feasible set is an interval of the real line as the figure below shows.
     """)
     return
 
 
 @app.cell(hide_code=True)
 def _(plt):
-    xbar = 10
-
-    fig, ax = plt.subplots(figsize=(8, 2.2))
-
-    # Feasible interval
-    ax.plot([0, xbar], [0, 0], linewidth=6, solid_capstyle="butt")
-    ax.scatter([0, xbar], [0, 0], s=70, zorder=3)
-
-    # Labels
-    ax.text(0, -0.13, r"$0$", ha="center", va="top", fontsize=12)
-    ax.text(xbar, -0.13, r"$\bar{x}_g$", ha="center", va="top", fontsize=12)
-    ax.text(
-        xbar / 2,
-        0.12,
-        r"Feasible set $\mathcal{F}_g$",
-        ha="center",
-        va="bottom",
-        fontsize=12,
-    )
-
-    ax.set_xlim(-1, xbar + 1)
-    ax.set_ylim(-0.35, 0.35)
-    ax.set_yticks([])
-    ax.set_xticks([])
-    ax.set_xlabel(r"Electricity production $x_g$")
-
-    for spine in ["left", "right", "top"]:
-        ax.spines[spine].set_visible(False)
-
-    ax.spines["bottom"].set_position(("data", 0))
-
-    fig.tight_layout()
-    plt.show()
+    _fig, _ax = plt.subplots(figsize=(6.5, 1.55), layout="constrained")
+    _ax.plot([-1, 11], [0, 0], "--", color="0.7")
+    _ax.plot([0, 10], [0, 0], "o-", lw=4, color="#126782")
+    _ax.text(5, .15, r"Feasible set $\mathcal{F}_g$", ha="center")
+    _ax.set(xlim=(-1, 11), ylim=(-.08, .38), yticks=[], xlabel=r"Electricity production $x_g$ (MWh)")
+    _ax.set_xticks([0, 10], ["0", r"$\bar{x}_g$"])
+    _ax.tick_params(length=0)
+    _ax.spines[:].set_visible(False)
+    _fig
     return
 
 
@@ -331,12 +229,12 @@ def _(mo):
 
     \[
     x_g^*
-    =
+    \in
     \operatorname*{arg\,max}_{x_g\in\mathcal{F}_g}
     R(x_g).
     \]
 
-    We will generally use a star, such as \(x_g^*\), to denote an optimal value of a decision variable. The operator \(\operatorname{arg\,max}\) returns the value, or values, of the decision variable that maximize the objective function.
+    We will generally use a star, such as \(x_g^*\), to denote an optimal value of a decision variable. The operator \(\operatorname{arg\,max}\) returns the set of maximizing decisions.
 
     In contrast,
 
@@ -370,58 +268,29 @@ def _(mo):
     x_g^*=\bar{x}_g.
     \]
 
-    !!! note "Negative electricity prices"
+    For example, at €40/MWh with 10 MWh available, the optimal decision is 10 MWh and the maximum revenue is €400. The units help distinguish the decision from its objective value.
 
-        Electricity prices are not necessarily always positive. Negative prices can occasionally arise from errors in market bids, but they can also occur as a consequence of the normal operation of the electricity market.
-
-        Electricity systems must remain balanced: electricity supplied to the system must continuously be matched by consumption, exports, storage, and other withdrawals from the system. At the same time, some generators are costly or technically difficult to reduce or shut down, while production from sources such as wind may be abundant during periods of low demand. In such situations, producers may be willing to pay for electricity to be consumed, resulting in a negative market price.
-
-        Negative prices have occurred repeatedly in Finland. See, for example, the [Finnish electricity prices in 2023](https://laskurisi-fi.translate.goog/sahko/tilastot/2023/?_x_tr_sl=fi&_x_tr_tl=en&_x_tr_hl=en-US&_x_tr_pto=wapp).
+    Here \(R'(x_g)=p>0\) everywhere. The maximum occurs at the upper boundary even though the derivative never vanishes.
 
     ???- question "Optimal solutions under different electricity prices ☠️☠️"
+        Assume \(\bar x_g>0\). Find all optimal decisions and the maximum revenue for \(p=0\) and \(p<0\). When is the solution unique?
 
-        Consider the revenue-maximization problem
+    We have ignored production costs. With a constant variable cost \(c\) per MWh, maximizing operating profit means maximizing \((p-c)x_g\). The sign of \(p-c\) now determines the decision.
 
-        $$
-        \max_{0\leq x_g\leq \bar{x}_g} px_g.
-        $$
-
-        We have already considered the case \(p>0\), for which the optimal solution is
-
-        $$
-        x_g^*=\bar{x}_g.
-        $$
-
-        Now consider the two remaining price regimes:
-
-        1. \(p=0\)
-        2. \(p<0\)
-
-        **Determine the optimal solution \(x_g^*\) in each case. Is the optimal solution unique?**
-
-        Explain your answer by considering how the revenue function
-
-        $$
-        R(x_g)=px_g
-        $$
-
-        changes as \(x_g\) increases.
+    !!! note "Why produce when prices are negative?"
+        [Finnish electricity price statistics](https://energia.fi/wp-content/uploads/2024/12/Sahkon-hintatilastot-2024_20241230.pdf#page=8) show many hours with negative prices. When wind generation is high and demand low, some plants may prefer paying to supply power over shutting down and restarting. A minimum output constraint \(0<\underline x_g\le x_g\le\bar x_g\) can represent a plant that must stay online. Think of for example nuclear plant. It is not feasible to turn the operations down for one 15 min negative price period. At a negative price, revenue is then maximized at the minimum output.
     """)
     return
 
 
-@app.cell(hide_code=True)
+@app.cell(hide_code=True, expand_output=True)
 def _(mo):
     mo.md(r"""
     ## Example: An optimization problem with two decision variables
 
-    We rarely consider optimization problems in which there is only one variable we can control. Introducing multiple decision variables allows us to represent more interesting management problems, particularly situations in which we must make trade-offs between different alternatives.
-
-    Let us continue with our discussion of electricity markets and consider a specific situation in the Finnish electricity system.
-
     ### Electricity adequacy in Finland during winter 2026–2027
 
-    On 24 September 2026, the Finnish transmission system operator Fingrid published its assessment of electricity adequacy for the coming winter. According to Fingrid, on an extremely cold and windless winter day, electricity consumption in Finland could reach approximately 15,200 MW, while domestic electricity production could supply approximately 12,000 MW.
+    On 24 September 2026, the Finnish transmission system operator Fingrid published its assessment of electricity adequacy for the coming winter. According to Fingrid, on an extremely cold and calm winter day, electricity consumption in Finland could reach approximately 15,200 MW, while domestic electricity production could supply approximately 12,000 MW.
 
     This leaves a difference of
 
@@ -431,8 +300,14 @@ def _(mo):
 
     that would need to be covered by electricity imported from neighbouring countries, assuming that domestic production and consumption remain at these levels.
 
-    Fingrid estimates in [electricity adequacy outlook for winter 2026–2027](https://www.fingrid.fi/en/news/news/2026/electricity-is-expected-to-be-sufficient-this-winter-provided-that-domestic-production-and-transmission-lines-operate-reliably/), that this electricity can be imported from Sweden and Estonia, provided that the transmission connections operate normally.
+    In its [electricity adequacy outlook for winter 2026–2027](https://www.fingrid.fi/en/news/news/2026/electricity-is-expected-to-be-sufficient-this-winter-provided-that-domestic-production-and-transmission-lines-operate-reliably/), Fingrid estimates that this electricity can be imported from Sweden and Estonia, provided that the transmission connections operate normally.
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ### Formulating the optimization problem
 
     Let us consider a simplified situation in which we must decide how much electricity to import from Sweden and Estonia to cover the difference between domestic production and consumption. We consider a one-hour period during which electricity production and consumption are assumed to remain constant. Thus, a power level of 3,200 MW corresponds to 3,200 MWh of electricity during this hour.
@@ -460,7 +335,13 @@ def _(mo):
     \]
 
     Unlike our earlier example, the objective function now depends on two decision variables. However, we cannot choose the import quantities arbitrarily. They must satisfy certain constraints.
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ### Electricity supply requirement
 
     First, the total electricity imported must be sufficient to cover the estimated difference between Finnish electricity consumption and domestic production. This gives the constraint
@@ -469,11 +350,17 @@ def _(mo):
     x_S+x_E\geq3\,200.
     \]
 
-    Notice that the direction of the inequality differs from the capacity constraint in the previous example. Here, the constraint establishes a lower bound rather than an upper bound.
+    This lower bound models a minimum purchase. It implicitly allows a surplus. A physical power balance with fixed domestic production and demand, no storage, exports or other outlets would require equality. The distinction matters if import prices can be negative.
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ### Transmission capacity constraints
 
-    Electricity transmission connections have limited capacities. Therefore, electricity imports from each country cannot exceed the available transmission capacity. According to Fingrid, the total maximum import capacity from Sweden is approximately 3,100 MW, while the corresponding capacity from Estonia is approximately 1,000 MW.
+    Electricity transmission connections have limited capacities. Therefore, electricity imports from each country cannot exceed the available transmission capacity. According to [Fingrid's capacity estimates](https://www.fingrid.fi/globalassets/dokumentit/fi/ajankohtaista-tapahtumat/kantaverkkopalvelupaiva-30.9.2026.pdf#page=66), the total maximum import capacity from Sweden is approximately 3,100 MW, while the corresponding capacity from Estonia is approximately 1,000 MW.
 
     For our one-hour period, these capacities translate into the following maximum import quantities:
 
@@ -499,7 +386,13 @@ def _(mo):
     \[
     x_S,x_E\geq0.
     \]
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ### The complete optimization problem
 
     Combining the objective function and constraints, we obtain
@@ -516,8 +409,14 @@ def _(mo):
     \end{aligned}
     \]
 
-    We now have a linear optimization problem with two decision variables. Although this is a simplified description of electricity imports rather than a model of actual Nordic electricity-market clearing, it illustrates a fundamental management problem: how should a required quantity of a resource be obtained from different suppliers when their costs and available quantities differ? In a more realistic models there could be much more choices, the problem could span over a time period, or it could contain some uncertainties. Complicating the model can easily take the numer of decision variables to hundreds, thousands, or even higher.
+    This is a procurement problem. How should we split a purchase between suppliers with different prices and capacities?
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ### Finding the optimal solution
 
     Before solving this problem computationally, let us consider what we can conclude from the mathematical formulation. Both import prices are positive. Therefore, importing more electricity than necessary would only increase the total costs. Consequently, at the optimum,
@@ -542,15 +441,11 @@ def _(mo):
     \end{aligned}
     \]
 
-    The objective function is strictly decreasing in \(x_S\). In other words, increasing the imports from Sweden reduces the total cost because Swedish electricity is cheaper than Estonian electricity in our example. Therefore, we should import as much electricity as possible from Sweden.
-
-    Since
-
+    The Estonian bounds give \(0\le 3\,200-x_S\le1\,000\). Combining these with the Swedish bounds leaves
     \[
-    x_S\leq3\,100,
+    \min_{2\,200\le x_S\le3\,100}(192\,000-20x_S).
     \]
-
-    the optimal solution is
+    We are back to a single decision on an interval. This affine objective decreases by €20 for each MWh shifted from Estonia to Sweden. The upper endpoint therefore gives the unique optimum,
 
     \[
     x_S^*=3\,100,\qquad x_E^*=100.
@@ -567,8 +462,14 @@ def _(mo):
     \]
 
     Notice that at the optimum, the entire available import capacity from Sweden is used, while the capacity from Estonia is not.
+    """)
+    return
 
-    ???- question "Changes in transmission capacity ☠️"
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ???- question "Changes in transmission capacity ☠️☠️"
 
         Suppose a technical disturbance reduces the maximum available import capacity from Sweden from 3,100 MWh to 2,600 MWh.
 
@@ -580,92 +481,143 @@ def _(mo):
 
         **Does the optimization problem still have a feasible solution? Justify your answer mathematically.**
 
-    !!! note "Modelling assumptions"
-
-        The electricity demand, domestic production, and transmission-capacity figures are based on Fingrid's published information about the Finnish electricity system. The import prices, however, are illustrative.
-
-        Our model assumes that the entire available transmission capacity can be used to import electricity at the stated prices. In reality, electricity availability and prices in neighbouring countries depend on market conditions, and the actual Nordic electricity market is more complicated.
-
-        Thus, the solution is optimal **within the assumptions of our model**, not necessarily an optimal or achievable outcome in the actual electricity market.
-
-        If you are interested in how electricity prices arise please see [Nord Pool Clearing](https://www.nordpoolgroup.com/en/trading/Clearing/), [Nord Pool Price calculation](https://www.nordpoolgroup.com/en/trading/Day-ahead-trading/Price-calculation/), [Nord Pool Price Coupling](https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/Price-coupling-of-regions/), [Nord Pool Single Day-Ahead Coupling](https://www.nordpoolgroup.com/en/the-power-market/Day-ahead-market/Price-coupling-of-regions/), or [NEMO Single Day-Ahead Coupling](https://www.nemo-committee.eu/sdac).
+    !!! note "Procurement and electricity markets"
+        We assume electricity is available up to the stated limits at fixed prices. Actual prices and cross-border flows depend on market conditions. See [Nord Pool's price calculation](https://www.nordpoolgroup.com/en/trading/Day-ahead-trading/Price-calculation/) and [Single Day-Ahead Coupling](https://www.nemo-committee.eu/sdac).
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(capacity_S, mo):
+    mo.vstack([mo.md(r"""
+    ### Test the capacity limits
+
+    Pyomo describes the variables, objective and constraints. HiGHS solves the resulting model. In the code, each variable's bounds represent two inequalities. The supply requirement is a separate constraint because it involves both decisions. The solver first reports whether it found an optimum. We only read the values of the variables when it did.
+
+    Predict the outcome before moving the slider, then try 2,600, 2,200 and 2,100 MWh. Return to 3,100 MWh for the original example.
+    """), capacity_S])
     return
 
 
 @app.cell
-def _(pyo):
+def _(capacity_E, capacity_S, price_E, price_S, pyo, requirement):
     model = pyo.ConcreteModel()
-
-    # Decision variables (MWh)
-    model.x_S = pyo.Var(bounds=(0, 3100))
-    model.x_E = pyo.Var(bounds=(0, 1000))
-
-    # Minimize electricity import costs (€)
+    model.x_S = pyo.Var(bounds=(0, capacity_S.value))
+    model.x_E = pyo.Var(bounds=(0, capacity_E))
     model.cost = pyo.Objective(
-        expr=40 * model.x_S + 60 * model.x_E,
-        sense=pyo.minimize,
+        expr=price_S * model.x_S + price_E * model.x_E, sense=pyo.minimize
     )
+    model.supply = pyo.Constraint(expr=model.x_S + model.x_E >= requirement)
 
-    # Electricity supply requirement (MWh)
-    model.supply = pyo.Constraint(
-        expr=model.x_S + model.x_E >= 3200
-    )
-
-    # Solve
-    solver = pyo.SolverFactory("highs")
-    results = solver.solve(model)
-    pyo.assert_optimal_termination(results)
-    return (model,)
+    # Only load a solution if the solver found an optimum.
+    _results = pyo.SolverFactory("highs").solve(model, load_solutions=False)
+    optimal = pyo.check_optimal_termination(_results)
+    termination = _results.solver.termination_condition
+    if optimal:
+        model.solutions.load_from(_results)
+    return model, optimal, termination
 
 
 @app.cell(hide_code=True)
-def _(mo, model, pyo):
-    mo.md(f"""
+def _(
+    capacity_E,
+    capacity_S,
+    mo,
+    model,
+    optimal,
+    pyo,
+    requirement,
+    termination,
+):
+    if optimal:
+        _message = f"""
     **Optimal electricity imports**
 
-    Sweden: {pyo.value(model.x_S):,.0f} MWh
-
-    Estonia: {pyo.value(model.x_E):,.0f} MWh
-
-    Minimum cost: {pyo.value(model.cost):,.0f} €
-
-    Below you can see the problem represented graphically.
-    """)
+    | Sweden | Estonia | Minimum cost |
+    |---:|---:|---:|
+    | {model.x_S.value:,.0f} MWh | {model.x_E.value:,.0f} MWh | €{pyo.value(model.cost):,.0f} |
+    """
+    elif termination == pyo.TerminationCondition.infeasible:
+        _limit = capacity_S.value + capacity_E
+        _message = (f"**Infeasible.** Combined capacity is {_limit:,} MWh, "
+                    f"leaving a shortfall of {requirement - _limit:,} MWh.")
+    else:
+        _message = f"Solver stopped with status **{termination}**."
+    mo.md(_message)
     return
 
 
 @app.cell(hide_code=True)
-def _(mo, model, plot_lp_2d):
-    fig_lp, ax_lp = plot_lp_2d(
-        model,
-        xlim=(0, 3500),
-        ylim=(0, 1200),
-        var_labels={
-            "x_S": r"$x_S$",
-            "x_E": r"$x_E$",
-        },
-        title="Electricity LP-solution"
-    )
+def _(
+    capacity_E,
+    capacity_S,
+    model,
+    optimal,
+    plt,
+    price_E,
+    price_S,
+    pyo,
+    requirement,
+):
+    # Draw the capacity limits and the minimum purchase boundary.
+    _fig, _ax = plt.subplots(figsize=(8, 6.4), layout="constrained")
+    _s = capacity_S.value
+    _low = requirement - capacity_E
+    _x = (1750, 3400)
+    _ax.set(xlim=_x, ylim=(0, 1250), xlabel="Swedish imports (MWh)",
+            ylabel="Estonian imports (MWh)", title="Electricity imports over one hour")
+    _ax.set_aspect("equal", adjustable="box")
+    _ax.axvline(_s, color="#126782", ls="--", label="Capacity limits")
+    _ax.axhline(capacity_E, color="#126782", ls="--")
+    _ax.plot(_x, [requirement - x for x in _x], color="#126782", label="Supply requirement")
+    if _s > _low:
+        _ax.fill([_low, _s, _s], [capacity_E, capacity_E, requirement - _s],
+                 color="#98d6a5", alpha=.65, label="Feasible region")
 
-    mo.mpl.interactive(fig_lp)
+    for _level in (110000, 130000, 150000, 170000):
+        _ax.plot(_x, [(_level - price_S*x)/price_E for x in _x],
+                 color="0.5", ls=":", lw=1.3, label="Equal cost" if _level == 110000 else None)
+    if optimal:
+        _q, _e = model.x_S.value, model.x_E.value
+        _cost = pyo.value(model.cost)
+        _red = "#a33227"
+        # Start on the optimal contour and follow the negative cost gradient.
+        _tail = (2080, (_cost - price_S * 2080) / price_E)
+        _tip = (_tail[0] - 4 * price_S, _tail[1] - 4 * price_E)
+        _ax.annotate("", xy=_tip, xytext=_tail,
+                     arrowprops=dict(arrowstyle="-|>", color=_red, lw=2,
+                                     shrinkA=0, shrinkB=0, mutation_scale=15))
+        _ax.annotate("Lower cost", _tip, xytext=(0, -6), textcoords="offset points",
+                     ha="center", va="top", color=_red, weight="bold",
+                     bbox=dict(fc="white", ec="none", pad=1))
+        _ax.plot(_x, [(_cost-price_S*x)/price_E for x in _x], color=_red, lw=2)
+        _ax.scatter(_q, _e, color=_red, s=65, zorder=5)
+        _ax.annotate(f"({_q:,.0f}, {_e:,.0f})", (_q, _e), xytext=(6, 12),
+                     textcoords="offset points", bbox=dict(fc="white", ec="none", pad=1), color="#89231f", weight="bold")
+    _ax.legend(loc="upper center", bbox_to_anchor=(.5, -.16), ncol=4, frameon=False, fontsize=9)
+    _ax.grid(alpha=.14)
+    _fig
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### What can we learn from this example?
+    ### Consequences of the model
 
-    The graphical representation helps us understand some fundamental properties of linear optimization problems.
+    At the original Swedish limit of 3,100 MWh, the green triangle contains all feasible decisions. Reducing the limit moves the vertical boundary left. At 2,200 MWh the triangle shrinks to one feasible point. Below that limit the feasible set is empty.
 
-    First, the constraints determine the set of feasible decisions. In our electricity-import example, each constraint restricts the combinations of imports from Sweden and Estonia that are available to us. Together, these constraints define the feasible set, shown in green in the figure.
+    The objective function allows us to compare different feasible decisions. The lines along which the objective function takes a constant value are called *level curves*, or *contour lines*. Since our objective function is linear, these curves are straight lines. Moving between parallel contour lines changes the total cost, and our goal is to find the line corresponding to the lowest cost that still intersects the feasible region.
 
-    Second, the objective function allows us to compare different feasible decisions. The lines along which the objective function takes a constant value are called *level curves*, or *contour lines*. Since our objective function is linear, these curves are straight lines. Moving between parallel contour lines changes the total cost, and our goal is to find the line corresponding to the lowest cost that still intersects the feasible region.
+    For a given cost \(C\), rearranging \(40x_S+60x_E=C\) gives
+    \[
+    x_E=\frac{C}{60}-\frac{2}{3}x_S.
+    \]
+    Every contour has slope \(-2/3\). Reducing \(C\) lowers the intercept. The red line shows the last contour that touches the feasible set as we move toward lower cost. The red dot marks the optimal decision.
 
     Notice that the optimal solution is located at a *vertex* (or *corner point*) of the feasible region. This is not a coincidence. An important property of linear optimization is that if a linear optimization problem has an optimal solution and its feasible region has at least one vertex, then at least one optimal solution is attained at a vertex.
 
-    At the optimal solution of our example, two constraints hold with equality:
+    At the original optimum, two constraints hold with equality:
 
     \[
     x_S+x_E=3\,200
@@ -679,7 +631,10 @@ def _(mo):
 
     These are called *binding constraints*. The capacity constraint for electricity imports from Estonia, on the other hand, is not binding because only 100 MWh of the available 1,000 MWh is used.
 
-    The distinction between binding and nonbinding constraints will become important when we investigate how changes in resource availability affect optimal decisions.
+    Unused capacity is called *slack*. Sweden has zero slack and Estonia has \(1\,000-100=900\) MWh. Within the feasible slider range, each additional MWh of Swedish capacity saves €20.
+
+    ???- question "What if both prices were equal? ☠️☠️"
+        With the original capacities, suppose both prices are €50/MWh. Find the minimum cost and all optimal decisions. How do the contours change? Must every optimal decision be a vertex?
     """)
     return
 
@@ -687,25 +642,17 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## The necessary assumptions
+    ## Modelling assumptions and limitations
 
-    We have already discussed linearity at the beginning of this chapter. It remains one of the key assumptions of our analysis. In our electricity-import model, linearity implies that the cost of importing an additional MWh of electricity is constant, regardless of how much electricity we have already imported. Furthermore, the costs are additive, so importing electricity from Sweden does not affect the cost of importing electricity from Estonia.
+    **Structure of a linear program.** Each supplier charges a constant price per MWh (proportionality), and the two bills add up without interaction (additivity). We allow fractional quantities (divisibility). A decision such as whether to build a plant would require a discrete variable.
 
-    Is this reasonable? At least as an approximation, it might be. However, in reality, electricity prices can depend on the quantities traded, and transmission losses may increase nonlinearly as the electricity network approaches its capacity limits.
+    **Assumptions of this example.** We treat demand, domestic generation, prices and capacities as known for one hour. Linear models can also link decisions across periods or account for several demand scenarios.
 
-    There are also several other important assumptions underlying our model:
-
-    1. **Certainty**: We assume that electricity demand, domestic production, import prices, and transmission capacities are all known with certainty. In reality, these quantities may be uncertain, particularly when making decisions about future electricity supply.
-
-    2. **Divisibility**: Our decision variables can take any nonnegative real values within their capacity limits. This means that we can import arbitrary fractions of a MWh. Such an assumption is reasonable for electricity quantities, but might not be for problems involving indivisible decisions, such as constructing new power plants.
-
-    3. **Static decision-making**: We consider only a single one-hour period. In reality, electricity consumption, production, and transmission conditions change over time. Decisions made during one period may also affect the possibilities available in subsequent periods.
-
-    4. **Simplified physical system**: We assume that electricity imported from either country contributes directly to meeting the supply requirement, without transmission losses. We also ignore the physical interactions between different parts of the interconnected electricity network.
-
-    These assumptions make our problem considerably easier to formulate and solve. However, they also limit how directly we can apply the results to the actual electricity system. An optimal solution to a mathematical model is not necessarily an optimal solution to the real-world problem. The usefulness of our results ultimately depends on whether the assumptions provide a sufficiently accurate representation of the decision-making situation.
-
-    There is no going around the fact that *every* useful model makes assumptions. We could go as far as to say that it doesn't even make any sense to speak of modeling, whether quantitative or not, without assumptions. Your job as an analyst is to make sure these assumptions are justified and capture the important properties of the system you are modeling.
+    We ignore network interactions and transmission losses. Constant proportional losses still give a linear model. For instance, losing 2% of Swedish imports and 3% of Estonian imports would change the requirement to
+    \[
+    0.98x_S+0.97x_E\geq3\,200.
+    \]
+    Actual losses can vary with power flows. Which assumptions would you check first before relying on the recommended imports?
     """)
     return
 
