@@ -28,12 +28,7 @@ def _(mo):
 def _():
     import marimo as mo
     import numpy as np
-    import pyomo.environ as pyo
     import matplotlib.pyplot as plt
-    import matplotlib.colors as colors
-    import matplotlib.cm as cm
-    import highspy
-    from matplotlib.patches import Circle, Polygon, Rectangle
     import scipy.optimize as opt
 
     return mo, np, opt, plt
@@ -42,19 +37,13 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Inventory models describe how the quantity of some stock evolves over time. In the simplest case, the stock could be a product that a firm needs to replenish periodically as customers purchase it. We can describe this process using a *balance equation*:
-
+    Inventory is a stock measured at a point in time. Receipts and sales are flows measured over an interval. If there are no other inflows or losses, the balance is
     \[
-        I_{t+1}=I_t+Q_t-D_t.
+    I_{t+1}=I_t+A_t-S_t.
     \]
+    Here \(I_t\) is opening stock, \(A_t\) is the quantity received and \(S_t\) is the quantity sold during period \(t\). If all demand is satisfied, \(S_t=D_t\). An order placed today may arrive later, so we distinguish orders from receipts.
 
-    Here, \(I_t\) is the inventory at the beginning of period \(t\), \(Q_t\) is the quantity received during that period, and \(D_t\) is the quantity demanded during the period. The equation states that the inventory remaining for the next period equals the current inventory plus deliveries minus demand. In this discrete-time equation, \(Q_t\) and \(D_t\) are quantities per period, not rates.
-
-    Inventory models can be also used or extended for more abstract inventories. For example, natural resources like forest could be described in similar framework. However, in that case the model would need to be more complicated since the forest growth and exogenous effects would be needed to accounted.
-
-    We assume for now that there are no inventory losses or other inflows and outflows. The same idea can later be extended to more complicated inventories, including stocks of natural resources.
-
-    Our models will build on this basic description of how inventory changes over time.
+    The same accounting applies to a forest, where growth adds to standing volume and harvesting and natural losses reduce it. Our question for a firm is how much to replenish and when.
     """)
     return
 
@@ -85,7 +74,7 @@ def _(mo):
     | Unlimited planning horizon | The inventory cycle repeats indefinitely under identical conditions. We minimize long-run average annual costs. |
     | No capacity constraints | There are no restrictions on storage capacity or maximum order quantity. |
 
-    It goes without saying that these assumptions restrict our model more than is realistic to assume in most scenarios. In this formulation we can acquire a nice closed form solution that can be used as a benchmark for more complex models.
+    Use a consistent time unit for demand and holding costs. We use years here and weeks in the simulation. The simplified model gives us a benchmark for both.
     """)
     return
 
@@ -119,22 +108,24 @@ def _(mo):
         \end{aligned}
     \]
 
-    where \(C_0\) is an integration constant. Let \(t=0\) be the moment immediately after receiving an order. We assume that inventory was zero just before the delivery, so the initial condition is \(I(0)=Q\). Therefore, \(C_0=Q\), and
+    where \(C_0\) is an integration constant. Let \(t=0\) be the moment immediately after receiving an order. With positive holding costs, delaying a delivery until the last unit is used saves holding costs without causing a shortage. Thus the initial condition is \(I(0)=Q\). Therefore, \(C_0=Q\), and
 
     \[
-        I(t)=Q-Dt,\qquad 0\leq t\leq T.
+        I(t)=Q-Dt,\qquad 0\leq t<T.
     \]
 
     To find when inventory reaches zero, we solve
 
     \[
         \begin{aligned}
-            I(T)&=Q-DT=0,\\
+            I(T^-)&=Q-DT=0,\\
             T&=\frac{Q}{D}.
         \end{aligned}
     \]
 
-    Thus, each ordering cycle lasts \(Q/D\) years. The same process then repeats: inventory jumps up to \(Q\) when the next delivery arrives and decreases at the constant demand rate until the following delivery.
+    At replenishment \(I(T^+)=Q\). Thus, each ordering cycle lasts \(Q/D\) years. The same process then repeats: inventory jumps up to \(Q\) when the next delivery arrives and decreases at the constant demand rate until the following delivery.
+
+    The illustration uses \(D=1200\) units/year and \(Q=240\) units.
     """)
     return
 
@@ -251,7 +242,7 @@ def _(mo):
 
     Since annual demand \(D\) and the unit price \(p\) are constant, \(pD\) does not depend on the decision variable \(Q\). Omitting this constant changes the value of the objective function but not the optimal order quantity.
 
-    We have now constructed the EOQ optimization problem. Holding costs increase with the order quantity, whereas ordering costs decrease. Choosing the optimal order size requires us to balance these two costs. The figure below illustrates the trade-off and marks the optimal order quantity by \(Q^*\).
+    We have now constructed the EOQ optimization problem. Holding costs increase with the order quantity, whereas ordering costs decrease. Choosing the optimal order size requires us to balance these two costs. With \(D=1200\), \(K=€50\) and \(h=€2\) per unit per year, the figure below illustrates the trade-off and marks the optimal order quantity by \(Q^*\).
     """)
     return
 
@@ -338,6 +329,12 @@ def _(mo):
 
     Therefore, \(C(Q)\) is strictly convex on its domain, and the stationary point \(Q^*\) is its unique global minimizer.
 
+    Substitution gives \(C(Q^*)=\sqrt{2KDh}\). How costly is a rounding error? For \(\alpha>0\),
+    \[
+    \frac{C(\alpha Q^*)}{C(Q^*)}=\frac{\alpha+1/\alpha}{2}.
+    \]
+    An order 20% above the optimum increases relevant cost by only 1.67%. Near the minimum, practical considerations such as pack sizes may matter more than precise rounding.
+
     ???- question "Optimal costs and sensitivity ☠️☠️"
         Verify by substituting \(Q^*\) into the cost components that the annual ordering cost and annual holding cost are equal at the optimum:
 
@@ -356,11 +353,11 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Economic Production Lot Size Model
+    ## Economic production quantity model
 
     In the EOQ model, we assumed that orders arrive instantaneously, meaning that the entire order quantity $Q$ becomes available at once. However, this assumption is not always realistic. For example, a manufacturing company might produce its own products gradually rather than ordering them from an external supplier.
 
-    The Economic Production Lot Size (EPQ) model extends EOQ by allowing inventory to be replenished gradually through production. We retain the assumptions of the EOQ model, but introduce one additional parameter:
+    The economic production quantity (EPQ) model extends EOQ by allowing inventory to be replenished gradually through production. We replace instantaneous replenishment with production at a finite rate and introduce one additional parameter:
 
     | Symbol | Description | Unit | Assumptions |
     |---|---|---|---|
@@ -380,7 +377,7 @@ def _(mo):
     \end{cases}
     $$
 
-    Notice that we require $P>D$. Otherwise, production would not be sufficient to satisfy demand.
+    If $P<D$, production cannot cover long-run demand. If $P=D$, continuous production just meets demand. We require $P>D$ to build stock and allow breaks between runs.
 
     ### Maximum and average inventory
 
@@ -427,7 +424,7 @@ def _(mo):
 
     Let $K$ denote the fixed cost of starting a production run and $h$ the annual holding cost per unit.
 
-    Since each production run produces $Q$ units, the number of production runs per year remains $D/Q$. Therefore, the annual setup cost is
+    Depletion takes $I_{\max}/D=Q/D-Q/P$ years. Adding production time $Q/P$ gives a cycle of $Q/D$ years. Since each production run produces $Q$ units, the number of production runs per year remains $D/Q$. Therefore, the annual setup cost is
 
     $$
     C_K(Q)=K\frac{D}{Q}.
@@ -479,7 +476,7 @@ def _(mo):
     Q_{\mathrm{EPQ}}^*>Q_{\mathrm{EOQ}}^*.
     $$
 
-    The optimal production lot size is larger than the optimal order quantity in the EOQ model.
+    For identical $D,K,h$, the optimal lot is larger and the minimum relevant cost is lower, $C^*_{\rm EPQ}=\sqrt{2KDh(1-D/P)}$. The figure uses the previous cost parameters and $P=2400$ units/year.
 
     This follows from the fact that gradual production reduces average inventory and, consequently, holding costs. Because holding costs are lower for any given lot size, it becomes economically optimal to produce larger batches and incur setup costs less frequently.
 
@@ -493,7 +490,7 @@ def _(mo):
 
     Thus, the EOQ model can be understood as a limiting case of the EPQ model in which replenishment becomes instantaneous.
 
-    ???- question "Economic Production Lot Size ☠️☠️"
+    ???- question "Economic production quantity ☠️☠️"
 
         Suppose that a manufacturing company produces goods at twice the rate at which they are demanded, so that $P=2D$.
 
@@ -694,7 +691,7 @@ def _(mo):
     mo.md(r"""
     ## Uncertain demand simulation
 
-    In the EOQ and EPQ we had known constant demands. However, in many practical applications, demand is uncertain and may vary considerably between periods. This uncertainty can make it difficult to determine when and how much inventory should be replenished.
+    EOQ and EPQ assume constant, known demand. However, in many practical applications, demand is uncertain and may vary considerably between periods. This uncertainty can make it difficult to determine when and how much inventory should be replenished.
 
     We can extend our inventory models by allowing demand to be stochastic. Instead of assuming a constant demand rate, we assume that demand in each period follows a Poisson distribution:
 
@@ -702,7 +699,7 @@ def _(mo):
     D_t\sim\operatorname{Poisson}(\lambda),
     $$
 
-    where $\lambda$ denotes the expected demand per period. We assume that demand is independent between periods.
+    where $\lambda$ denotes the expected demand per period. We assume independent counts across periods. The Poisson distribution imposes \(\operatorname{Var}(D_t)=\lambda\). At 50 units per week the standard deviation is about 7.07 units. Check this assumption against data, as demand can be more variable.
 
     We will use a simulation model to investigate how different ordering policies perform under uncertain demand. The model allows us to specify different ordering rules, delivery lead times, and economic costs. We can then compare these policies by simulating inventory dynamics over multiple periods.
 
@@ -715,11 +712,11 @@ def _(mo):
     | $D_t$ | Demand during period $t$ | Units | Independent Poisson random variables with expected value $\lambda$. |
     | $\lambda$ | Expected demand per period | Units/period | Constant and known, with $\lambda\geq 0$. |
     | $I_0$ | Initial inventory | Units | Known and nonnegative. |
-    | $I_t$ | Inventory at the beginning of period $t$ | Units | Inventory cannot be negative. |
+    | $I_t$ | Inventory before arrivals in period $t$ | Units | Inventory cannot be negative. |
     | $q_t$ | Quantity ordered during period $t$ | Units | Determined by the ordering policy. |
     | $R$ | Reorder threshold | Units | An order is placed when the inventory position is at or below $R$ under the fixed-lot policy. |
     | $\ell$ | Delivery lead time | Periods | Known, constant, and a nonnegative integer. |
-    | $A_t$ | Quantity received during period $t$ | Units | Depends on previously placed orders and the lead time. |
+    | $A_t$ | Quantity received during period $t$ | Units | Includes immediate deliveries. |
     | $L_t$ | Lost sales during period $t$ | Units | Demand that cannot be satisfied is lost rather than backordered. |
     | $c$ | Unit purchasing cost | €/unit | Constant for all orders. |
     | $p$ | Lost-sales penalty | €/unit | Constant cost for each unit of unsatisfied demand. |
@@ -782,9 +779,9 @@ def _(mo):
 
     where $IP_t$ is the inventory position, defined as the inventory currently available after scheduled deliveries plus the quantity of outstanding orders.
 
-    The simplest policy uses $R=0$, meaning that a new order is placed only when the inventory position reaches zero. More sophisticated policies can use a positive reorder threshold or information from previous demand observations.
+    For example, 10 units on hand and 40 outstanding give \(IP_t=10+40=50\). At \(R=20\) we wait. We allow at most one lot per review, so a small \(Q\) can limit service even with frequent orders.
 
-    One could also develope much more complicated and interesting policies for orders. For example, there could be some much more sopisticated demand forecast that would determine the order quantity. However, in our model it would be pointless to make this too complicated as we know the nature of demand. Thus we would need to also expand the simulation to see the benefit.
+    With known independent demand, past sales cannot improve the demand forecast. The policy can still improve. An order-up-to policy orders \(\max(0,S-IP_t)\) each period. An \((s,S)\) policy orders \(S-IP_t\) only when \(IP_t\le s\), where \(s<S\).
     """)
     return
 
@@ -809,7 +806,7 @@ def _(mo):
 
     where $\mathbf{1}_{\{q_t>0\}}$ equals one if an order is placed and zero otherwise.
 
-    Purchasing and fixed ordering costs are incurred when orders are placed, even if delivery occurs after the simulation ends. Holding costs are approximated using inventory remaining at the end of each period. The model assigns no remaining value to inventory at the end of the simulation horizon. Note that these conventions can affect comparisons over short horizons so the simulation should be sufficiently long to find long term average optimum.
+    Purchasing and fixed ordering costs are incurred when orders are placed, even if delivery occurs after the simulation ends. Holding costs are approximated using inventory remaining at the end of each period. The model assigns no remaining value to inventory at the end of the simulation horizon. We start with no outstanding orders and treat initial inventory as already paid for. These assumptions matter over 52 weeks. To study steady-state costs, check sensitivity to the horizon and consider discarding an initial warm-up period.
 
     Our objective is to find an ordering policy that minimizes the expected total cost:
 
@@ -832,7 +829,7 @@ def _(mo):
     \sum_{t=0}^{T-1}C_{t,j}(\pi).
     $$
 
-    We can then use numerical optimization to find the parameters of an ordering policy that minimize this estimated cost. However, the objective is not linear due to the temporal structure of the problem and order policy.
+    We can then use numerical optimization to find the parameters of an ordering policy that minimize this estimated cost. The stock limit on sales and the reorder indicator can change order timing abruptly, making the objective difficult to optimize with derivatives.
 
     An important advantage of simulation is that we can investigate inventory policies even when deriving an analytical solution is difficult. However, the results depend on our assumptions about demand, costs, and the ordering process.
 
@@ -842,7 +839,7 @@ def _(mo):
 
     For simplicity, the model assumes that even unmet demand is observed. In practice, demand is often only partly observable during stockouts, because we may only see completed sales.
 
-    If you take a look at the `simulate()` function, there is quite a lot of it there. However, the simulation part itself is quite succint and most of the code in the function is just accounting for all of the quantities that are recorded.
+    We measure service by the unit fill rate \(\sum_{j,t} S_{t,j}/\sum_{j,t}D_{t,j}\) for positive total demand. Frequent small shortages can coexist with a high fill rate.
     """)
     return
 
@@ -853,7 +850,7 @@ def _(np, plt):
         """Periodic-review inventory simulation with interchangeable ordering rules.
 
         Each period: receive scheduled deliveries, choose an order,
-        receive orders in `lead_time`, then observe demand.
+        receive immediate orders and observe demand.
         Unmet demand is lost, not backordered.
 
         Costs:
@@ -899,10 +896,10 @@ def _(np, plt):
 
         def simulate(self, I0, T, *, lam=50, N=1, demand=None, seed=None,
                      policy=None):
-            """Return (T,N) dimensional simulation array
-
-            inventory and cumulative cost has T+1 rows, other arrays have T rows
-            policy can override the default for this simulation only
+            """Return a dictionary of arrays with shape (T, N).
+            Inventory and cumulative cost have T+1 rows. N=1 drops the path axis.
+            A policy override applies to this run only. With custom demand, set
+            lam to the forecast supplied to the policy.
             """
             if not isinstance(T, (int, np.integer)) or T < 1:
                 raise ValueError("T must be a positive integer")
@@ -924,6 +921,11 @@ def _(np, plt):
             result["inventory"][0, :] = I0
             result["demand"] = demands
 
+            def history(values):
+                view = values.view()
+                view.flags.writeable = False
+                return view
+
             for j in range(N):
                 stock = float(I0)
                 # Accounting for the arrival of orders
@@ -944,9 +946,10 @@ def _(np, plt):
                         "on_order": outstanding,
                         "inventory_position": stock + outstanding,
                         "last_demand": None if t == 0 else float(demands[t - 1, j]),
-                        "demand_history": demands[:t, j].copy(),
-                        "order_history": result["orders"][:t, j].copy(),
-                        "lost_sales_history": result["lost_sales"][:t, j].copy(),
+                        # History slices are views. Policies must treat them as read-only.
+                        "demand_history": history(demands[:t, j]),
+                        "order_history": history(result["orders"][:t, j]),
+                        "lost_sales_history": history(result["lost_sales"][:t, j]),
                         "lead_time": self.lead_time,
                         "expected_demand": lam,
                     }
@@ -1019,7 +1022,7 @@ def _(np, plt):
             out = {
                 "mean_total_cost": float(matrix("total_cost").sum(axis=0).mean()),
                 "mean_cost_per_period": float(matrix("total_cost").sum(axis=0).mean() / len(demands)),
-                "mean_end_inventory": float(inv[1:].mean()),
+                "mean_end_of_period_inventory": float(inv[1:].mean()),
                 "mean_orders_per_path": float((orders > 0).sum(axis=0).mean()),
                 "fill_rate": float(sold.sum() / total_dem) if total_dem > 0 else 1.0,
                 "mean_lost_sales_per_path": float(matrix("lost_sales").sum(axis=0).mean()),
@@ -1107,7 +1110,7 @@ def _(mo):
 
 @app.function
 def fixed_lot_policy(Q, reorder_point=0):
-    """Order Q units when inventory is at or below the threshold."""
+    """Order Q units when inventory position is at or below the threshold."""
     if Q <= 0:
         raise ValueError("Q must be positive")
 
@@ -1119,8 +1122,8 @@ def fixed_lot_policy(Q, reorder_point=0):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
-    Then we can create a fixed lot policy with \(Q\) and \(R\) specified and define an instance of `InventorySimulator`. After that we call the simulation method to simulate 500 different inventory paths over a year, at a weekly frequence.
+    mo.md("""
+    We simulate 500 independent paths of 52 weeks each, starting with 63 units and no outstanding orders.
     """)
     return
 
@@ -1166,13 +1169,18 @@ def _(baseline_results, mo, np):
 
     We should therefore not interpret a lower simulated cost as evidence that the stochastic policy is more efficient: it may simply be serving fewer customers.
 
-    In the simulation model, our total cost with order size of 63 items is on average:
+    The next cell checks the inventory and demand balances and reports mean annual cost in euros.
     """)
     return
 
 
 @app.cell
-def _(baseline_results, baseline_simulator):
+def _(baseline_results, baseline_simulator, np):
+    assert np.allclose(np.diff(baseline_results["inventory"], axis=0),
+                       baseline_results["receipts"] - baseline_results["sold"])
+    assert np.allclose(baseline_results["demand"],
+                       baseline_results["sold"] + baseline_results["lost_sales"])
+    assert np.all(baseline_results["inventory"] >= 0)
     baseline_simulator.cost(baseline_results)
     return
 
@@ -1182,12 +1190,12 @@ def _(mo, np):
     mo.md(f"""
     We can compare this with the classical EOQ long-run cost benchmark, calculated from the same weekly demand and holding cost. We multiply weekly costs by 52 to obtain annual costs.
 
-    |||
+    | Classical benchmark | Value |
     |---|---|
     | EOQ optimum | {np.sqrt((2*50*50)/1.25):.1f} |
     |EOQ annual order cost | {(52*50*50/np.sqrt((2*50*50)/1.25)):.1f} |
     | EOQ annual holding cost | {(52*1.25*np.sqrt((2*50*50)/1.25)/2):.1f} |
-    | EOQ annual total cost | {(52*50*50/np.sqrt((2*50*50)/1.25)+52*1.25*np.sqrt((2*50*50)/1.25)/2):.1f} |
+    | EOQ annual relevant cost | {(52*50*50/np.sqrt((2*50*50)/1.25)+52*1.25*np.sqrt((2*50*50)/1.25)/2):.1f} |
     """)
     return
 
@@ -1198,7 +1206,7 @@ def _(baseline_results, baseline_simulator, mo, np):
     _eoq_q = np.sqrt(2 * 50 * 50 / 1.25)
     _eoq_orders = 52 * 50 / _eoq_q
     _baseline_orders = _baseline_stats["mean_orders_per_path"]
-    _baseline_avg_stock = _baseline_stats["mean_end_inventory"]
+    _baseline_avg_stock = _baseline_stats["mean_end_of_period_inventory"]
     _order_cost_difference = 50 * (_eoq_orders - _baseline_orders)
     mo.md(rf"""
     The classical EOQ model predicts approximately
@@ -1217,7 +1225,9 @@ def _(baseline_results, baseline_simulator, mo, np):
 
     units. The simulation has a mean end-of-week inventory of {_baseline_avg_stock:.1f} units, which reduces its reported holding costs. Note that end-of-week inventory is not the same measure as the continuous-time average inventory used in EOQ.
 
-    Both differences arise largely because the simulation allows stockouts without penalizing them. The comparison also depends on the initial stock (63 units), the finite 52-week horizon, and the weekly review schedule. These effects need to be taken into account when interpreting the results.
+    For a fixed policy, adding a penalty changes cost but leaves orders and sales unchanged. Weekly review and lost sales affect replenishment. The simulation also starts with 63 paid-for units and ends after 52 weeks.
+
+    Holding cost depends on timing. If 50 units sell uniformly over one week, average stock is 25 units (€31.25 holding cost), yet closing stock is zero (€0 under our convention).
     """)
     return
 
@@ -1233,109 +1243,56 @@ def _(mo):
     mo.md(r"""
     ### Optimizing the order quantity
 
-    We can use our stochastic inventory simulation to determine the order quantity that minimizes the estimated expected total cost. For a fixed reorder threshold $R$, in this case this is zero, our optimization problem becomes
+    For \(R=0\) we enumerate all 146 feasible quantities. With \(N\) independent paths of \(T\) weeks, we minimize estimated mean weekly cost
+    \[
+    \min_{Q\in\{5,\ldots,150\}}\widehat{\overline C}(Q,0),
+    \qquad
+    \widehat{\overline C}(Q,R)=\frac{1}{NT}\sum_{j=1}^N\sum_{t=0}^{T-1} C_{t,j}(Q,R).
+    \]
+    Dividing by the fixed horizon leaves the minimizer unchanged. We reuse the same demand paths for every policy (common random numbers). When policy costs are positively correlated, this reduces the variance of their difference.
 
-    $$
-    \min_{Q\in\mathbb{Z}_{>0}}\;\mathbb{E}[C(Q;R)],
-    $$
-
-    where $C(Q;R)$ denotes the total cost of the inventory system over the simulation horizon.
-
-    Since the expected cost may be difficult to calculate analytically, we approximate it using $N$ independent simulations:
-
-    $$
-    \min_{Q\in\mathbb{Z}_{>0}}\;
-    \widehat{C}(Q;R)
-    =
-    \min_{Q\in\mathbb{Z}_{>0}}\;
-    \frac{1}{N}\sum_{j=1}^{N}C_j(Q;R).
-    $$
-
-    Here, $C_j(Q;R)$ is the total cost obtained from simulation $j$.
-
-    We can solve this problem numerically by defining an objective function that runs the inventory simulation for a given order quantity $Q$ and returns the average simulated cost. A numerical optimizer can then search for the order quantity that minimizes this cost.
-
-    To make the comparison between different order quantities more reliable, we use the same randomly generated demand realizations for each candidate solution.
-
-    We can compare the numerical solution with the classical EOQ quantity of approximately $63$ units. However, the initial optimization includes no lost-sales penalty. Therefore, a low-cost solution may achieve its lower cost by not serving much of the demand. We should examine the fill rate in addition to the cost.
-
-    Below, `quantity_objective` defines the simulated objective function for [SciPy](https://scipy.org/). We keep the initial stock and the demand scenarios fixed so that the order quantity is the only changing input.
+    For speed, the following function evaluates all paths together for zero lead time, zero unit cost and our fixed starting stock. We check its results against the general simulator.
     """)
     return
 
 
 @app.cell
-def _(InventorySimulator, np, opt):
-    # Simulator with economic costs
-    quantity_simulator = InventorySimulator(
-        policy=fixed_lot_policy(Q=63, reorder_point=0),
-        lead_time=0,
-        setup_cost=50,
-        unit_cost=0,
-        holding_cost=1.25,
-        lost_sale_cost=0
+def _(baseline_results, np):
+    shared_demand = baseline_results["demand"]
+
+    def weekly_costs(demand, Q, R=0, penalty=0):
+        """One average weekly cost per path, using the baseline cost parameters."""
+        stock = 63
+        costs = 0
+        for requests in demand:
+            order = stock <= R
+            balance = stock + Q * order - requests
+            stock = np.maximum(balance, 0)
+            lost = np.maximum(-balance, 0)
+            costs = costs + 50 * order + 1.25 * stock + penalty * lost
+        return costs / len(demand)
+
+    quantities = np.arange(5, 151)
+    quantity_costs = np.array([weekly_costs(shared_demand, q).mean() for q in quantities])
+    best_quantity = int(quantities[quantity_costs.argmin()])
+    print("Best Q on these paths:", best_quantity)
+    return (
+        best_quantity,
+        quantities,
+        quantity_costs,
+        shared_demand,
+        weekly_costs,
     )
-
-    # Generate demand once, so every candidate policy
-    # is evaluated against the same random scenarios.
-    quantity_demand = np.random.default_rng(123).poisson(
-        lam=50,
-        size=(52, 500),
-    )
-
-    # Objective function
-    def quantity_objective(x):
-
-        _Q = int(x[0])
-
-        _results = quantity_simulator.simulate(
-            I0=63,
-            T=52,
-            N=500,
-            demand=quantity_demand,
-            policy=fixed_lot_policy(
-                Q=_Q
-            ),
-        )
-
-        return quantity_simulator.cost(
-            _results,
-            per_period=True,
-        )
-
-    # Optimize over integer order quantities
-    quantity_optimum = opt.differential_evolution(
-        quantity_objective,
-        bounds=[(5, 150)],
-        integrality=[True],
-        seed=123,
-    )
-    assert quantity_optimum.success
-    print("Optimal Q:", quantity_optimum.x[0])
-    print("Expected cost per period:", quantity_optimum.fun)
-    return quantity_demand, quantity_optimum, quantity_simulator
 
 
 @app.cell(hide_code=True)
-def _(np, plt, quantity_demand, quantity_optimum, quantity_simulator):
-    # Estimated cost at a range of order quantities, with the same demand paths.
-    _quantity_grid = np.arange(5, 151, 5)
-    _quantity_costs = []
-    for _quantity_candidate in _quantity_grid:
-        _quantity_trial = quantity_simulator.simulate(
-            I0=63, T=52, N=500, demand=quantity_demand,
-            policy=fixed_lot_policy(Q=int(_quantity_candidate)),
-        )
-        _quantity_costs.append(
-            quantity_simulator.cost(_quantity_trial, per_period=True)
-        )
-
+def _(best_quantity, np, plt, quantities, quantity_costs):
     quantity_cost_fig, _quantity_ax = plt.subplots(figsize=(9, 4.5))
-    _quantity_ax.plot(_quantity_grid, _quantity_costs, marker="o", markersize=3,
+    _quantity_ax.plot(quantities, quantity_costs, marker="o", markersize=3,
                       label="Simulated mean cost")
     _quantity_ax.axvline(np.sqrt(2 * 50 * 50 / 1.25), color="tab:gray",
                          linestyle="--", label="Classical EOQ optimum")
-    _quantity_ax.scatter(quantity_optimum.x[0], quantity_optimum.fun,
+    _quantity_ax.scatter(best_quantity, quantity_costs.min(),
                          color="tab:red", zorder=5, label="Simulated optimum")
     _quantity_ax.set_xlabel("Order quantity Q (units)")
     _quantity_ax.set_ylabel("Mean simulated cost (€/week)")
@@ -1348,39 +1305,42 @@ def _(np, plt, quantity_demand, quantity_optimum, quantity_simulator):
 
 
 @app.cell(hide_code=True)
-def _(mo, quantity_optimum):
+def _(best_quantity, mo):
     mo.md(rf"""
-    The optimizer returns an order quantity of {int(quantity_optimum.x[0])} units for these demand scenarios and parameter bounds. This minimizes the estimated cost of the model we specified, not the classical EOQ cost. Because lost sales have no penalty here, the solution may allow substantial unmet demand.
+    At \(Q={best_quantity}\) we minimize the sample cost within this policy class. Check the fill rate below.
 
-    We can inspect the cost components, the fill rate, and the inventory trajectories for the resulting policy.
+    ???- question "What if the firm could choose never to order? ☠️"
+        With no reward for sales and no penalty for shortages, never ordering avoids all future setups and minimizes holding costs. The fixed-lot rule forces replenishment at zero stock. Which objective would better reflect the firm's goals?
     """)
     return
 
 
 @app.cell
-def _(quantity_demand, quantity_optimum, quantity_simulator):
-    quantity_result = quantity_simulator.simulate(
-        I0=63,
-        T=52,
-        N=500,
-        demand=quantity_demand,
-        policy=fixed_lot_policy(
-            Q=int(quantity_optimum.x[0])
-        ),
+def _(baseline_simulator, best_quantity, shared_demand):
+    quantity_result = baseline_simulator.simulate(
+        I0=63, T=52, N=500, demand=shared_demand, policy=fixed_lot_policy(best_quantity)
     )
     return (quantity_result,)
 
 
 @app.cell
-def _(quantity_result, quantity_simulator):
-    for key,value in quantity_simulator.summarize(quantity_result).items():
-        print(key, value)
+def _(
+    baseline_simulator,
+    best_quantity,
+    np,
+    quantity_result,
+    shared_demand,
+    weekly_costs,
+):
+    assert np.allclose(quantity_result["total_cost"].mean(axis=0),
+                       weekly_costs(shared_demand, best_quantity))
+    print(f'Fill rate: {baseline_simulator.summarize(quantity_result)["fill_rate"]:.1%}')
     return
 
 
 @app.cell
-def _(quantity_result, quantity_simulator):
-    quantity_simulator.plot(quantity_result)
+def _(quantity_costs):
+    print(f"Estimated weekly cost: €{quantity_costs.min():.2f}")
     return
 
 
@@ -1389,319 +1349,204 @@ def _(mo):
     mo.md(r"""
     ### Optimizing quantity and threshold
 
-    There is no reason to stop here with the optimization. In our policy we have also defined the inventory threshold after which the order should be made as a variable. To make the optimization slightly more interesting let's also define a cost for missing sales.
+    Suppose a sale earns revenue \(v\). Since \(vS_t=vD_t-vL_t\), maximizing profit with policy-independent demand is equivalent to minimizing costs including \(vL_t\) when purchasing costs are already charged separately. If avoided unit costs are accounted for through lost margin instead, avoid counting those costs twice. Lost goodwill may justify an additional penalty.
 
-    The missing sale cost is a bit unsatisfactory quantity. It is clearly not equal to the selling price or profit of the product. If we would set it that level we would be essentially assuming that the sale is lost for good. Instead we would need to somehow estimate what losing that particular sales action costs us. The customer may be coming back later, but this is not certain.
-
-    This is further complicated by the fact that scarcity can be also used as a sales tactic, *e.g.* luxury goods. In this case the assumption is that losing some sales is actually beneficial through some other mechanism.
-
-    We will however set the `lost_sale_cost` to 1.5€ per item that would be demanded but cant be sold due to shortage.
-
-    Now we will simultaneously optimize both variables, quantity and order threshold. This leads to following optimization problem
-
-    $$
-        \min_{Q,R\in\mathbb{Z}_{>0}}\;
-        \widehat{C}(Q,R)
-        =
-        \min_{Q,R\in\mathbb{Z}_{>0}}\;
-        \frac{1}{N}\sum_{j=1}^{N}C_j(Q,R).
-    $$
-
-    Implementation for this follows the implementation of only quantity optimization closely. Instead of having only the quantity as an optimization variable in the objective, we instead now also include the threshold \(R\).
+    We illustrate with \(p=€1.50\) per lost unit. First we repeat the quantity search with \(R=0\). We keep the same quantity bounds and allow earlier ordering. SciPy's differential evolution searches the integer domain
+    \[
+    \min_{Q\in\{5,\ldots,150\},\,R\in\{0,\ldots,300\}}
+    \widehat{\overline C}(Q,R).
+    \]
+    The algorithm searches without derivatives. Convergence does not guarantee a global minimum.
     """)
     return
 
 
 @app.cell
-def _(InventorySimulator, np, opt):
-    # Simulator with economic costs
+def _(InventorySimulator, opt, quantities, shared_demand, weekly_costs):
+    penalty = 1.50
     threshold_simulator = InventorySimulator(
-        policy=fixed_lot_policy(Q=63, reorder_point=0),
-        lead_time=0,
-        setup_cost=50,
-        unit_cost=0,
-        holding_cost=1.25,
-        lost_sale_cost=1.5
+        fixed_lot_policy(63), setup_cost=50, holding_cost=1.25, lost_sale_cost=penalty
     )
+    penalized_quantity = int(min(quantities, key=lambda q:
+        weekly_costs(shared_demand, q, penalty=penalty).mean()))
 
-    # Generate demand once, so every candidate policy
-    # is evaluated against the same random scenarios.
-    shared_demand = np.random.default_rng(123).poisson(
-        lam=50,
-        size=(52, 500),
-    )
-
-    # Objective function
     def inventory_objective(x):
+        return weekly_costs(shared_demand, *map(int, x), penalty).mean()
 
-        _Q, _R = map(int, x)
-
-        _results = threshold_simulator.simulate(
-            I0=63,
-            T=52,
-            N=500,
-            demand=shared_demand,
-            policy=fixed_lot_policy(
-                Q=_Q,
-                reorder_point=_R,
-            ),
-        )
-
-        return threshold_simulator.cost(
-            _results,
-            per_period=True,
-        )
-
-    # Optimize
     inventory_optimum = opt.differential_evolution(
-        inventory_objective,
-        bounds=[(5, 500), (0, 300)],
-        integrality=[True, True],
-        seed=123,
+        inventory_objective, bounds=[(5, 150), (0, 300)],
+        integrality=[True, True], seed=123,
     )
     assert inventory_optimum.success
-    print("Optimal Q:", inventory_optimum.x[0])
-    print("Optimal R:", inventory_optimum.x[1])
-    print("Expected cost per period:", inventory_optimum.fun)
-    return inventory_optimum, shared_demand, threshold_simulator
+    best_Q, best_R = map(int, inventory_optimum.x)
+    return (
+        best_Q,
+        best_R,
+        inventory_objective,
+        inventory_optimum,
+        penalized_quantity,
+        penalty,
+        threshold_simulator,
+    )
 
 
 @app.cell
-def _(shared_demand, threshold_simulator):
+def _(
+    best_Q,
+    best_R,
+    np,
+    penalty,
+    shared_demand,
+    threshold_simulator,
+    weekly_costs,
+):
     threshold_result = threshold_simulator.simulate(
-            I0=63,
-            T=52,
-            N=500,
-            demand=shared_demand,
-            policy=fixed_lot_policy(
-                Q=49,
-                reorder_point=10,
-            ),
-        )
-    return (threshold_result,)
+        I0=63, T=52, N=500, demand=shared_demand,
+        policy=fixed_lot_policy(best_Q, best_R),
+    )
+    assert np.allclose(threshold_result["total_cost"].mean(axis=0),
+                       weekly_costs(shared_demand, best_Q, best_R, penalty))
+    return
 
 
 @app.cell(hide_code=True)
-def _(inventory_optimum, mo, threshold_result, threshold_simulator):
-    _threshold_summary = threshold_simulator.summarize(threshold_result)
+def _(best_Q, best_R, inventory_optimum, mo, penalty, validation_demand):
     mo.md(rf"""
-    For these simulated scenarios, SciPy proposes $Q={int(inventory_optimum.x[0])}$ units and a reorder threshold $R={int(inventory_optimum.x[1])}$ units. The estimated cost is €{_threshold_summary["mean_cost_per_period"]:.2f} per week, and the fill rate is {_threshold_summary["fill_rate"]:.1%}.
+    ### Does the policy perform well on new demand paths?
 
-    This is an estimated optimum for the chosen cost parameters, the finite 52-week horizon, the specified bounds, and the fixed-lot policy class. `differential_evolution` does not guarantee a global optimum, and the result should ideally be checked on fresh demand scenarios. The value is not directly comparable to classical EOQ because the simulation permits lost sales and uses end-of-period holding costs.
+    The search selected a lot size of {best_Q} units and a reorder threshold of {best_R} units. Its estimated cost on the training paths was €{inventory_optimum.fun:.3f} per week.
+
+    We compare the policies on the same {validation_demand.shape[1]:,} new, independent 52-week demand paths. We charge every policy €{penalty:.2f} per lost unit, including those chosen without a penalty.
+
+    **Reading the table.** Each validation result gives the mean weekly cost and its approximate 95% confidence interval,
+
+    \[
+    \bar Y \pm 1.96\,\frac{{s_Y}}{{\sqrt{{N}}}}.
+    \]
+
+    Here \(Y_j\) is the average weekly cost on path \(j\), and \(s_Y\) is the sample standard deviation of these averages. We use the number of paths \(N\) because inventory carries over between weeks within each path.
     """)
     return
 
 
-@app.cell
-def _(threshold_result, threshold_simulator):
-    for k, v in threshold_simulator.summarize(
-        threshold_result
-    ).items():
-        print(k, v)
-    return
+@app.cell(hide_code=True)
+def _(
+    best_Q,
+    best_R,
+    best_quantity,
+    inventory_objective,
+    mo,
+    np,
+    penalized_quantity,
+    threshold_simulator,
+):
+    validation_demand = np.random.default_rng(456).poisson(50, (52, 2000))
+    policies = [
+        ("Baseline", 63, 0), ("Selected without penalty", best_quantity, 0),
+        ("Penalty, fixed R", penalized_quantity, 0), ("Joint search", best_Q, best_R),
+        ("Nearby policy", min(150, best_Q + 1), max(0, best_R - 1)),
+    ]
+    _rows = ["| Policy | Q | R | Training €/week | Validation €/week (95% CI) | Fill |",
+             "|---|---:|---:|---:|---:|---:|"]
+    _samples = []
+    for _label, _q, _r in policies:
+        _train = inventory_objective((_q, _r))
+        _run = threshold_simulator.simulate(
+            63, 52, N=2000, demand=validation_demand, policy=fixed_lot_policy(_q, _r))
+        _y = _run["total_cost"].mean(axis=0)
+        _samples.append(_y)
+        _margin = 1.96 * _y.std(ddof=1) / np.sqrt(len(_y))
+        _fill = threshold_simulator.summarize(_run)["fill_rate"]
+        _rows.append(f"| {_label} | {_q} | {_r} | {_train:.3f} | {_y.mean():.3f} ± {_margin:.3f} | {_fill:.1%} |")
+    _diff = _samples[-1] - _samples[-2]
+    _rows.append(f"\nNearby minus joint search, paired by year, gives €{_diff.mean():+.3f}/week "
+                 f"(standard error €{_diff.std(ddof=1)/np.sqrt(len(_diff)):.3f}). "
+                 "How much service would you trade for a few cents per week?\n\nNext, we hold the selected policy fixed and delay deliveries.")
+    mo.md("\n".join(_rows))
+    return (validation_demand,)
 
 
-@app.cell
-def _(threshold_result, threshold_simulator):
-    threshold_simulator.plot(
-        threshold_result
-    )
+@app.cell(hide_code=True)
+def _(InventorySimulator, best_Q, best_R, shared_demand):
+    # Compare delivery delays using the same policy and demand paths.
+    for _delay in (0, 1, 2, 4):
+        _sim = InventorySimulator(fixed_lot_policy(best_Q, best_R), lead_time=_delay)
+        _trial = _sim.simulate(63, 52, N=500, demand=shared_demand)
+        print(f"Lead time {_delay} weeks, fill rate {_sim.summarize(_trial)['fill_rate']:.1%}")
     return
 
 
 @app.cell(hide_code=True)
-def _(np, plt, shared_demand, threshold_simulator):
+def _(best_Q, best_R, np, penalty, plt, shared_demand, weekly_costs):
+    _qs = np.arange(10, 131, 3)
+    _rs = np.arange(0, 61, 3)
+    _cost = np.empty((len(_rs), len(_qs)))
+    _fill = np.empty_like(_cost)
+    _setup_holding = np.empty_like(_cost)
+    for _i, _r in enumerate(_rs):
+        for _j, _q in enumerate(_qs):
+            _operating = weekly_costs(shared_demand, _q, _r)
+            _total = weekly_costs(shared_demand, _q, _r, penalty)
+            _setup_holding[_i, _j] = _operating.mean()
+            _cost[_i, _j] = _total.mean()
+            # The difference in costs equals the penalty times mean lost units.
+            _fill[_i, _j] = 100 * (1 - (_total - _operating).mean() /
+                                   (penalty * shared_demand.mean()))
 
-    # Grid of order quantities and reorder thresholds
-    _surface_Q_values = np.arange(10, 131, 6)
-    _surface_R_values = np.arange(0, 101, 5)
+    _fig, (_left, _right) = plt.subplots(1, 2, figsize=(12, 4.5), layout="constrained")
+    _map = _left.pcolormesh(_qs, _rs, _cost, shading="nearest", cmap="viridis_r")
+    _fig.colorbar(_map, ax=_left, label="Estimated €/week including penalty")
+    _left.scatter(best_Q, best_R, marker="*", color="red", s=110, label="Joint search")
+    _left.legend()
+    _left.set(xlabel="Lot size Q", ylabel="Threshold R", title="Weekly cost")
 
-    # Use the same demand realizations for every policy.
-    # Use 100 paths to keep plotting reasonably fast.
-    _surface_demand = shared_demand[:, :100]
-    _surface_T, _surface_N = _surface_demand.shape
-
-    # Evaluate the cost function on the grid
-    _surface_costs = np.zeros((
-        len(_surface_R_values),
-        len(_surface_Q_values),
-    ))
-
-    for _surface_i, _surface_R in enumerate(_surface_R_values):
-        for _surface_j, _surface_Q in enumerate(_surface_Q_values):
-
-            _surface_results = threshold_simulator.simulate(
-                I0=63,
-                T=_surface_T,
-                N=_surface_N,
-                demand=_surface_demand,
-                policy=fixed_lot_policy(
-                    Q=int(_surface_Q),
-                    reorder_point=int(_surface_R),
-                ),
-            )
-
-            _surface_costs[_surface_i, _surface_j] = (
-                threshold_simulator.cost(
-                    _surface_results,
-                    per_period=True,
-                )
-            )
-
-    # Meshgrid for plotting
-    _surface_Q_grid, _surface_R_grid = np.meshgrid(
-        _surface_Q_values,
-        _surface_R_values,
-    )
-
-    # Find the best point evaluated on the grid
-    _surface_best_idx = np.unravel_index(
-        np.argmin(_surface_costs),
-        _surface_costs.shape,
-    )
-
-    _surface_best_R = _surface_R_values[_surface_best_idx[0]]
-    _surface_best_Q = _surface_Q_values[_surface_best_idx[1]]
-    _surface_best_cost = _surface_costs[_surface_best_idx]
-
-    # Create figure
-    inventory_cost_surface_fig = plt.figure(figsize=(15, 6))
-
-    # --------------------------------------------------
-    # 1. Three-dimensional cost surface
-    # --------------------------------------------------
-
-    _surface_ax1 = inventory_cost_surface_fig.add_subplot(
-        1, 2, 1, projection="3d",
-        computed_zorder=False,
-    )
-
-    _surface_ax1.plot_surface(
-        _surface_Q_grid,
-        _surface_R_grid,
-        _surface_costs,
-        cmap="viridis",
-        alpha=0.9,
-        edgecolor="none",
-    )
-
-    _surface_ax1.scatter(
-        _surface_best_Q,
-        _surface_best_R,
-        _surface_best_cost,
-        color="red",
-        edgecolor="white",
-        s=70,
-        marker="*",
-        depthshade=False,
-        label=(
-            f"Best grid point: "
-            f"Q={_surface_best_Q}, R={_surface_best_R}"
-        ),
-        zorder=10
-    )
-
-    _surface_ax1.set_xlabel("Order quantity Q")
-    _surface_ax1.set_ylabel("Reorder threshold R")
-    _surface_ax1.set_zlabel("Expected cost (€/week)")
-    _surface_ax1.set_title("Simulated Inventory Cost Surface")
-    _surface_ax1.view_init(elev=25, azim=-100)
-    _surface_ax1.legend(loc="upper right")
-
-    # --------------------------------------------------
-    # 2. Contour plot
-    # --------------------------------------------------
-
-    _surface_ax2 = inventory_cost_surface_fig.add_subplot(
-        1, 2, 2
-    )
-
-    _surface_contour = _surface_ax2.contourf(
-        _surface_Q_grid,
-        _surface_R_grid,
-        _surface_costs,
-        levels=25,
-        cmap="viridis",
-    )
-
-    _surface_ax2.scatter(
-        _surface_best_Q,
-        _surface_best_R,
-        color="red",
-        marker="*",
-        s=180,
-        edgecolor="white",
-        linewidth=0.8,
-        label=(
-            f"Best grid point: "
-            f"Q={_surface_best_Q}, R={_surface_best_R}"
-        ),
-    )
-
-    _surface_ax2.set_xlabel("Order quantity Q (units)")
-    _surface_ax2.set_ylabel("Reorder threshold R (units)")
-    _surface_ax2.set_title("Cost Contours")
-    _surface_ax2.legend(loc="upper right")
-
-    inventory_cost_surface_fig.colorbar(
-        _surface_contour,
-        ax=_surface_ax2,
-        label="Estimated expected cost (€/week)",
-    )
-
-    inventory_cost_surface_fig.tight_layout()
-    inventory_cost_surface_fig
+    # For each target, keep the cheapest grid policy that meets or exceeds it.
+    _targets = np.arange(60, 100)
+    _min_cost = np.array([_setup_holding[_fill >= _t].min() for _t in _targets])
+    _right.plot(_targets, _min_cost, color="#126782", linewidth=2.5)
+    _right.fill_between(_targets, _min_cost, 0, color="#126782", alpha=.08)
+    for _t in (60, 80, 95, 99):
+        _y = _min_cost[_t - 60]
+        _right.scatter(_t, _y, color="#126782", zorder=3)
+        _right.annotate(f"€{_y:.2f}", (_t, _y), xytext=(-19 if _t == 95 else 0, 9),
+                        textcoords="offset points", ha="center", color="#12455b")
+    _right.set(xlim=(57, 103), ylim=(25, _min_cost.max()+6),
+               xticks=[60, 70, 80, 90, 95, 99], xlabel="Minimum unit fill rate (%)",
+               ylabel="Setup and holding costs (€/week)", title="Minimum weekly cost by service target")
+    _right.grid(axis="y", alpha=.25)
+    _right.spines[["top", "right"]].set_visible(False)
+    _fig
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The figures illustrate how the estimated expected inventory cost changes with the order quantity $Q$ and the reorder threshold $R$. The left figure shows the three-dimensional cost surface, while the right figure presents the same information as a contour plot.
+    The delay experiment holds the policy fixed. Over \(\ell\) independent weeks, demand is Poisson with mean \(\ell\lambda\) and standard deviation \(\sqrt{\ell\lambda}\). A reorder threshold must also account for the wait until the next review.
 
-    The red marker indicates the lowest cost among the evaluated combinations of $Q$ and $R$. Notice that the cost surface is not necessarily smooth or convex, since small changes in the decision variables can affect the timing and number of orders. This makes finding the optimal ordering policy more challenging than in the classical EOQ model.
+    The plots use all 500 training paths on a smaller grid (steps of three units). The star marks the optimizer's choice, which can fall between grid points. For each target from 60% to 99%, the right panel shows the lowest weekly setup and holding cost among grid policies that meet or exceed that fill rate. It excludes lost-sales penalties.
+
+    ???- question "Choosing a service target ☠️☠️☠️"
+        Which policies meet a 95% fill-rate target? How would you minimize operating cost subject to that target? Would a longer delivery delay change your choice of threshold?
 
     ## Possible extensions to the model
 
-    Our simulation model now captures some important aspects of inventory management. However, it is still a simplified representation of the decision-making problem and does not account for many characteristics that arise in real applications.
+    For seasonal demand, estimate time-varying means \(\lambda_t\) from historical data. For persistent random variation, one option is
+    \[
+    \log\lambda_t=\alpha+\beta\log\lambda_{t-1}+\varepsilon_t,\qquad
+    \varepsilon_t\overset{\mathrm{iid}}{\sim}\mathcal N(0,\sigma^2),\qquad
+    D_t\mid\lambda_t\sim\operatorname{Poisson}(\lambda_t).
+    \]
+    With conditionally independent counts given the intensity path, this model can generate correlated demand with variance exceeding its mean. The logarithm keeps intensity positive and \(|\beta|<1\) allows a stationary log intensity.
 
-    For example, assuming that demand follows the same probability distribution throughout the year may not be realistic. Depending on the application, demand could vary considerably between seasons, months, or even days of the week.
-
-    We could extend the model by allowing the expected demand to depend on time:
-
-    $$
-    D_t\sim\operatorname{Poisson}(\lambda_t),
-    $$
-
-    where $\lambda_t$ is the expected demand in period $t$. We could estimate these expected demand levels from historical data, for example by fitting a statistical model that captures seasonal variation.
-
-    Alternatively, we could allow the demand intensity itself to follow a stochastic process. For example, an autoregressive model could be specified as
-
-    $$
-    \log\lambda_t=\alpha+\beta\log\lambda_{t-1}+\varepsilon_t,
-    $$
-
-    where $\varepsilon_t$ represents a random disturbance. Modelling the logarithm ensures that the expected demand remains positive.
-
-    We could also introduce additional costs and physical characteristics of the inventory. For example, when managing food inventories, some products may deteriorate or spoil before they can be sold.
-
-    One simple way to account for this is to modify the inventory balance equation:
-
-    $$
-    I_{t+1}=\delta I_t+A_t-S_t,
-    $$
-
-    where $0<\delta\leq1$ represents the fraction of the existing inventory that remains usable from one period to the next. Here, deterioration is assumed to occur before new deliveries arrive and demand is satisfied.
-
-    The quantity of inventory lost due to deterioration during period $t$ is then
-
-    $$
-    W_t=(1-\delta)I_t.
-    $$
-
-    We could also include additional costs associated with disposing of spoiled products.
-
-    These examples illustrate how we can gradually extend the simulation model to account for more realistic inventory dynamics. The same basic approach can still be used: define an inventory policy, simulate its consequences, and use numerical optimization to find suitable policy parameters.
+    If a fraction \(\delta\in(0,1]\) of opening stock survives before arrivals and sales, the complete balance becomes
+    \[
+    \begin{aligned}
+    W_t&=(1-\delta)I_t,& S_t&=\min(D_t,\delta I_t+A_t),\\
+    L_t&=D_t-S_t,& I_{t+1}&=\delta I_t+A_t-S_t.
+    \end{aligned}
+    \]
+    Disposal costs can depend on waste \(W_t\). Fractional loss suits bulk materials. For individual items with independent survival, draw the surviving count from \(\operatorname{Binomial}(I_t,\delta)\).
     """)
     return
 
@@ -1711,14 +1556,12 @@ def _(mo):
     mo.md(r"""
     ## Additional material
 
-    For those interested in exploring these topics further, the following research articles present applications of inventory models to problems related to the broader themes of this course.
+    For a review of the classical model, see [MIT's inventory notes](https://www.ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/6c8fec8f99bcf7059b73b82e96d43901_MIT2_854F16_Inventory.pdf). For a textbook treatment, see Silver, Pyke and Thomas, *Inventory and Production Management in Supply Chains*, 4th edition. The following papers apply inventory models to biomass, perishable goods and emissions.
 
-    Although the articles use more advanced methods than those covered in the lecture, the underlying modelling principles are often similar. After studying the lecture material, you should be able to recognize the main modelling decisions, understand the assumptions behind them, and consider how these choices affect the resulting models and their solutions.
-
-    + Akhtari, S., Sowlati, T., Siller-Benitez, D. G., & Dominik, R. (2019). *Impact of inventory management on demand fulfilment, cost and emission of forest-based biomass supply chains using simulation modelling.* Biosystems Engineering, 178, 184–199. [https://doi.org/10.1016/j.biosystemseng.2018.11.015](https://doi.org/10.1016/j.biosystemseng.2018.11.015)
-    + Hendrix, E. M. T., Pauls-Worm, K. G. J., & de Jong, M. V. (2023). *On order policies for a perishable product in retail.* Informatica, 271–283. [https://doi.org/10.15388/23-infor520](https://doi.org/10.15388/23-infor520)
-    + Battini, D., Alessandro, P., & Fabio, S. (2014). *A sustainable EOQ model: Theoretical formulation and applications.* The Economics of Industrial Production, 149, 145–153. [https://doi.org/10.1016/j.ijpe.2013.06.026](https://doi.org/10.1016/j.ijpe.2013.06.026)
-    + Hua, G., Cheng, T.C.E, & Wang, S. (2011). *Managing carbon footprints in inventory management.* International Journal of Production Economics, 132(2), 178–185. [https://doi.org/10.1016/j.ijpe.2011.03.024](https://doi.org/10.1016/j.ijpe.2011.03.024)
+    + Akhtari, S., Sowlati, T., Siller-Benitez, D. G., & Roeser, D. (2019). *Impact of inventory management on demand fulfilment, cost and emission of forest-based biomass supply chains using simulation modelling.* Biosystems Engineering, 178, 184–199. [https://doi.org/10.1016/j.biosystemseng.2018.11.015](https://doi.org/10.1016/j.biosystemseng.2018.11.015)
+    + Hendrix, E. M. T., Pauls-Worm, K. G. J., & de Jong, M. V. (2023). *On order policies for a perishable product in retail.* Informatica, 34(2), 271–283. [https://doi.org/10.15388/23-infor520](https://doi.org/10.15388/23-infor520)
+    + Battini, D., Persona, A., & Sgarbossa, F. (2014). *A sustainable EOQ model: Theoretical formulation and applications.* International Journal of Production Economics, 149, 145–153. [https://doi.org/10.1016/j.ijpe.2013.06.026](https://doi.org/10.1016/j.ijpe.2013.06.026)
+    + Hua, G., Cheng, T. C. E., & Wang, S. (2011). *Managing carbon footprints in inventory management.* International Journal of Production Economics, 132(2), 178–185. [https://doi.org/10.1016/j.ijpe.2011.03.024](https://doi.org/10.1016/j.ijpe.2011.03.024)
     """)
     return
 
