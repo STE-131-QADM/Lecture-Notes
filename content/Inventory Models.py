@@ -39,13 +39,6 @@ def _():
     return mo, np, opt, plt
 
 
-@app.cell
-def _(np):
-    # set random seed for reproducibility
-    np.random.seed(123)
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
