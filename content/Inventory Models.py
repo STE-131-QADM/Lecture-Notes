@@ -38,9 +38,11 @@ def _():
 def _(mo):
     mo.md(r"""
     Inventory is a stock measured at a point in time. Receipts and sales are flows measured over an interval. If there are no other inflows or losses, the balance is
+
     \[
-    I_{t+1}=I_t+A_t-S_t.
+        I_{t+1}=I_t+A_t-S_t.
     \]
+
     Here \(I_t\) is opening stock, \(A_t\) is the quantity received and \(S_t\) is the quantity sold during period \(t\). If all demand is satisfied, \(S_t=D_t\). An order placed today may arrive later, so we distinguish orders from receipts.
 
     The same accounting applies to a forest, where growth adds to standing volume and harvesting and natural losses reduce it. Our question for a firm is how much to replenish and when.
@@ -242,7 +244,7 @@ def _(mo):
 
     Since annual demand \(D\) and the unit price \(p\) are constant, \(pD\) does not depend on the decision variable \(Q\). Omitting this constant changes the value of the objective function but not the optimal order quantity.
 
-    We have now constructed the EOQ optimization problem. Holding costs increase with the order quantity, whereas ordering costs decrease. Choosing the optimal order size requires us to balance these two costs. With \(D=1200\), \(K=€50\) and \(h=€2\) per unit per year, the figure below illustrates the trade-off and marks the optimal order quantity by \(Q^*\).
+    We have now constructed the EOQ optimization problem. Holding costs increase with the order quantity, whereas ordering costs decrease. Choosing the optimal order size requires us to balance these two costs. With \(D=1200\), \(K=50\)€ and \(h=2\)€ per unit per year, the figure below illustrates the trade-off and marks the optimal order quantity by \(Q^*\).
     """)
     return
 
@@ -330,9 +332,11 @@ def _(mo):
     Therefore, \(C(Q)\) is strictly convex on its domain, and the stationary point \(Q^*\) is its unique global minimizer.
 
     Substitution gives \(C(Q^*)=\sqrt{2KDh}\). How costly is a rounding error? For \(\alpha>0\),
+
     \[
-    \frac{C(\alpha Q^*)}{C(Q^*)}=\frac{\alpha+1/\alpha}{2}.
+        \frac{C(\alpha Q^*)}{C(Q^*)}=\frac{\alpha+1/\alpha}{2}.
     \]
+
     An order 20% above the optimum increases relevant cost by only 1.67%. Near the minimum, practical considerations such as pack sizes may matter more than precise rounding.
 
     ???- question "Optimal costs and sensitivity ☠️☠️"
@@ -370,11 +374,11 @@ def _(mo):
     We can express the inventory dynamics as
 
     $$
-    \frac{\text{d}I(t)}{\text{d}t}=
-    \begin{cases}
-    P-D, & \text{during production},\\
-    -D, & \text{when production stops}.
-    \end{cases}
+        \frac{\text{d}I(t)}{\text{d}t}=
+        \begin{cases}
+            P-D, & \text{during production},\\
+            -D, & \text{when production stops}.
+        \end{cases}
     $$
 
     If $P<D$, production cannot cover long-run demand. If $P=D$, continuous production just meets demand. We require $P>D$ to build stock and allow breaks between runs.
@@ -384,7 +388,7 @@ def _(mo):
     Suppose that production begins when inventory reaches zero. Since production takes place at the constant rate $P$, producing a lot of $Q$ units takes
 
     $$
-    T_P=\frac{Q}{P}
+        T_P=\frac{Q}{P}
     $$
 
     years.
@@ -392,12 +396,12 @@ def _(mo):
     During this period, inventory accumulates at rate $P-D$. Therefore, the maximum inventory level is
 
     $$
-    \begin{aligned}
-    I_{\max}
-    &=(P-D)T_P\\
-    &=(P-D)\frac{Q}{P}\\
-    &=Q\left(1-\frac{D}{P}\right).
-    \end{aligned}
+        \begin{aligned}
+            I_{\max}
+            &=(P-D)T_P\\
+            &=(P-D)\frac{Q}{P}\\
+            &=Q\left(1-\frac{D}{P}\right).
+        \end{aligned}
     $$
 
     This differs from the EOQ model, where the maximum inventory equals $Q$.
@@ -405,15 +409,15 @@ def _(mo):
     Since inventory increases linearly during production and decreases linearly after production stops, the average inventory over a complete production cycle is
 
     $$
-    \overline I
-    =\frac{I_{\max}}{2}
-    =\frac{Q}{2}\left(1-\frac{D}{P}\right).
+        \overline I
+        =\frac{I_{\max}}{2}
+        =\frac{Q}{2}\left(1-\frac{D}{P}\right).
     $$
 
     Because $P>D$, we have
 
     $$
-    \overline I<\frac Q2.
+        \overline I<\frac Q2.
     $$
 
     Thus, gradual replenishment reduces the average inventory level compared with instantaneous replenishment.
@@ -427,53 +431,53 @@ def _(mo):
     Depletion takes $I_{\max}/D=Q/D-Q/P$ years. Adding production time $Q/P$ gives a cycle of $Q/D$ years. Since each production run produces $Q$ units, the number of production runs per year remains $D/Q$. Therefore, the annual setup cost is
 
     $$
-    C_K(Q)=K\frac{D}{Q}.
+        C_K(Q)=K\frac{D}{Q}.
     $$
 
     However, the holding cost changes because average inventory is now lower:
 
     $$
-    C_h(Q)=h\frac{Q}{2}\left(1-\frac DP\right).
+        C_h(Q)=h\frac{Q}{2}\left(1-\frac DP\right).
     $$
 
     The total relevant annual cost is consequently
 
     $$
-    C(Q)=K\frac{D}{Q}+h\frac{Q}{2}\left(1-\frac{D}{P}\right).
+        C(Q)=K\frac{D}{Q}+h\frac{Q}{2}\left(1-\frac{D}{P}\right).
     $$
 
     The optimization problem becomes
 
     $$
-    \min_{Q>0}\left\{
-    K\frac{D}{Q}
-    +h\frac{Q}{2}\left(1-\frac{D}{P}\right)
-    \right\}.
+        \min_{Q>0}\left\{
+        K\frac{D}{Q}
+        +h\frac{Q}{2}\left(1-\frac{D}{P}\right)
+        \right\}.
     $$
 
     Differentiating the cost function with respect to $Q$ gives
 
     $$
-    C'(Q)=-\frac{KD}{Q^2}+\frac h2\left(1-\frac DP\right).
+        C'(Q)=-\frac{KD}{Q^2}+\frac h2\left(1-\frac DP\right).
     $$
 
     Setting the derivative equal to zero and solving for $Q$ gives the optimal production lot size:
 
     $$
-    Q_{\mathrm{EPQ}}^*
-    =\sqrt{\frac{2KD}{h\left(1-\frac{D}{P}\right)}}.
+        Q_{\mathrm{EPQ}}^*
+        =\sqrt{\frac{2KD}{h\left(1-\frac{D}{P}\right)}}.
     $$
 
     Compare this with the EOQ solution:
 
     $$
-    Q_{\mathrm{EOQ}}^*=\sqrt{\frac{2KD}{h}}.
+        Q_{\mathrm{EOQ}}^*=\sqrt{\frac{2KD}{h}}.
     $$
 
     Since $0<1-D/P<1$, it follows that
 
     $$
-    Q_{\mathrm{EPQ}}^*>Q_{\mathrm{EOQ}}^*.
+        Q_{\mathrm{EPQ}}^*>Q_{\mathrm{EOQ}}^*.
     $$
 
     For identical $D,K,h$, the optimal lot is larger and the minimum relevant cost is lower, $C^*_{\rm EPQ}=\sqrt{2KDh(1-D/P)}$. The figure uses the previous cost parameters and $P=2400$ units/year.
@@ -483,9 +487,9 @@ def _(mo):
     An interesting limiting case occurs when the production rate becomes very large:
 
     $$
-    \lim_{P\to\infty}Q_{\mathrm{EPQ}}^*=\lim_{P\to\infty}\sqrt{\frac{2KD}{h\left(1-\frac{D}{P}\right)}}
-    =\sqrt{\frac{2KD}{h}}
-    =Q_{\mathrm{EOQ}}^*.
+        \lim_{P\to\infty}Q_{\mathrm{EPQ}}^*=\lim_{P\to\infty}\sqrt{\frac{2KD}{h\left(1-\frac{D}{P}\right)}}
+        =\sqrt{\frac{2KD}{h}}
+        =Q_{\mathrm{EOQ}}^*.
     $$
 
     Thus, the EOQ model can be understood as a limiting case of the EPQ model in which replenishment becomes instantaneous.
@@ -499,7 +503,7 @@ def _(mo):
         3. Show that the optimal production lot size satisfies
 
             \[
-            Q_{\mathrm{EPQ}}^*=\sqrt{2}\,Q_{\mathrm{EOQ}}^*.
+                Q_{\mathrm{EPQ}}^*=\sqrt{2}\,Q_{\mathrm{EOQ}}^*.
             \]
 
         4. Explain why gradual production leads to a larger optimal production lot size than instantaneous replenishment.
@@ -734,25 +738,25 @@ def _(mo):
     Let $A_t$ denote all deliveries received during period $t$, including any immediately delivered orders. The inventory balance equation becomes
 
     $$
-    I_{t+1}=I_t+A_t-S_t,
+        I_{t+1}=I_t+A_t-S_t,
     $$
 
     where $S_t$ denotes the quantity of demand actually satisfied:
 
     $$
-    S_t=\min\{D_t,I_t+A_t\}.
+        S_t=\min\{D_t,I_t+A_t\}.
     $$
 
     If demand exceeds available inventory, the difference is recorded as lost sales:
 
     $$
-    L_t=D_t-S_t.
+        L_t=D_t-S_t.
     $$
 
     Consequently, the inventory balance can also be written as
 
     $$
-    I_{t+1}=I_t+A_t-D_t+L_t.
+        I_{t+1}=I_t+A_t-D_t+L_t.
     $$
 
     Unlike the deterministic EOQ model, inventory now follows a stochastic trajectory because demand varies between periods.
@@ -770,11 +774,11 @@ def _(mo):
     For example, a simple fixed-lot policy orders $Q$ units whenever the inventory position falls to or below a threshold $R$:
 
     $$
-    q_t=
-    \begin{cases}
-    Q, & IP_t\leq R,\\
-    0, & IP_t>R,
-    \end{cases}
+        q_t=
+        \begin{cases}
+            Q, & IP_t\leq R,\\
+            0, & IP_t>R,
+        \end{cases}
     $$
 
     where $IP_t$ is the inventory position, defined as the inventory currently available after scheduled deliveries plus the quantity of outstanding orders.
@@ -796,12 +800,12 @@ def _(mo):
     The cost incurred during period $t$ is
 
     $$
-    C_t
-    =
-    K\mathbf{1}_{\{q_t>0\}}
-    +cq_t
-    +hI_{t+1}
-    +pL_t,
+        C_t
+        =
+        K\mathbf{1}_{\{q_t>0\}}
+        +cq_t
+        +hI_{t+1}
+        +pL_t,
     $$
 
     where $\mathbf{1}_{\{q_t>0\}}$ equals one if an order is placed and zero otherwise.
@@ -811,10 +815,10 @@ def _(mo):
     Our objective is to find an ordering policy that minimizes the expected total cost:
 
     $$
-    \min_{\pi}\;
-    \mathbb E_\pi\left[
-    \sum_{t=0}^{T-1}C_t
-    \right],
+        \min_{\pi}\;
+        \mathbb E_\pi\left[
+        \sum_{t=0}^{T-1}C_t
+        \right],
     $$
 
     where $\pi$ denotes the ordering policy.
@@ -822,11 +826,11 @@ def _(mo):
     Because the costs depend on random demand, we can approximate their expected value using Monte Carlo simulation. If we simulate $N$ independent demand trajectories, the expected total cost can be estimated as
 
     $$
-    \widehat C(\pi)
-    =
-    \frac{1}{N}
-    \sum_{j=1}^{N}
-    \sum_{t=0}^{T-1}C_{t,j}(\pi).
+        \widehat C(\pi)
+        =
+        \frac{1}{N}
+        \sum_{j=1}^{N}
+        \sum_{t=0}^{T-1}C_{t,j}(\pi).
     $$
 
     We can then use numerical optimization to find the parameters of an ordering policy that minimize this estimated cost. The stock limit on sales and the reorder indicator can change order timing abruptly, making the objective difficult to optimize with derivatives.
@@ -1244,11 +1248,13 @@ def _(mo):
     ### Optimizing the order quantity
 
     For \(R=0\) we enumerate all 146 feasible quantities. With \(N\) independent paths of \(T\) weeks, we minimize estimated mean weekly cost
+
     \[
-    \min_{Q\in\{5,\ldots,150\}}\widehat{\overline C}(Q,0),
-    \qquad
-    \widehat{\overline C}(Q,R)=\frac{1}{NT}\sum_{j=1}^N\sum_{t=0}^{T-1} C_{t,j}(Q,R).
+        \min_{Q\in\{5,\ldots,150\}}\widehat{\overline C}(Q,0),
+        \qquad
+        \widehat{\overline C}(Q,R)=\frac{1}{NT}\sum_{j=1}^N\sum_{t=0}^{T-1} C_{t,j}(Q,R).
     \]
+
     Dividing by the fixed horizon leaves the minimizer unchanged. We reuse the same demand paths for every policy (common random numbers). When policy costs are positively correlated, this reduces the variance of their difference.
 
     For speed, the following function evaluates all paths together for zero lead time, zero unit cost and our fixed starting stock. We check its results against the general simulator.
@@ -1351,11 +1357,13 @@ def _(mo):
 
     Suppose a sale earns revenue \(v\). Since \(vS_t=vD_t-vL_t\), maximizing profit with policy-independent demand is equivalent to minimizing costs including \(vL_t\) when purchasing costs are already charged separately. If avoided unit costs are accounted for through lost margin instead, avoid counting those costs twice. Lost goodwill may justify an additional penalty.
 
-    We illustrate with \(p=€1.50\) per lost unit. First we repeat the quantity search with \(R=0\). We keep the same quantity bounds and allow earlier ordering. SciPy's differential evolution searches the integer domain
+    We illustrate with \(p=1.50\)€ per lost unit. First we repeat the quantity search with \(R=0\). We keep the same quantity bounds and allow earlier ordering. SciPy's differential evolution searches the integer domain
+
     \[
-    \min_{Q\in\{5,\ldots,150\},\,R\in\{0,\ldots,300\}}
-    \widehat{\overline C}(Q,R).
+        \min_{Q\in\{5,\ldots,150\},\,R\in\{0,\ldots,300\}}
+        \widehat{\overline C}(Q,R).
     \]
+
     The algorithm searches without derivatives. Convergence does not guarantee a global minimum.
     """)
     return
@@ -1421,7 +1429,7 @@ def _(best_Q, best_R, inventory_optimum, mo, penalty, validation_demand):
     **Reading the table.** Each validation result gives the mean weekly cost and its approximate 95% confidence interval,
 
     \[
-    \bar Y \pm 1.96\,\frac{{s_Y}}{{\sqrt{{N}}}}.
+        \bar Y \pm 1.96\,\frac{{s_Y}}{{\sqrt{{N}}}}.
     \]
 
     Here \(Y_j\) is the average weekly cost on path \(j\), and \(s_Y\) is the sample standard deviation of these averages. We use the number of paths \(N\) because inventory carries over between weeks within each path.
@@ -1532,20 +1540,24 @@ def _(mo):
     ## Possible extensions to the model
 
     For seasonal demand, estimate time-varying means \(\lambda_t\) from historical data. For persistent random variation, one option is
+
     \[
-    \log\lambda_t=\alpha+\beta\log\lambda_{t-1}+\varepsilon_t,\qquad
-    \varepsilon_t\overset{\mathrm{iid}}{\sim}\mathcal N(0,\sigma^2),\qquad
-    D_t\mid\lambda_t\sim\operatorname{Poisson}(\lambda_t).
+        \log\lambda_t=\alpha+\beta\log\lambda_{t-1}+\varepsilon_t,\qquad
+        \varepsilon_t\overset{\mathrm{iid}}{\sim}\mathcal N(0,\sigma^2),\qquad
+        D_t\mid\lambda_t\sim\operatorname{Poisson}(\lambda_t).
     \]
+
     With conditionally independent counts given the intensity path, this model can generate correlated demand with variance exceeding its mean. The logarithm keeps intensity positive and \(|\beta|<1\) allows a stationary log intensity.
 
     If a fraction \(\delta\in(0,1]\) of opening stock survives before arrivals and sales, the complete balance becomes
+
     \[
-    \begin{aligned}
-    W_t&=(1-\delta)I_t,& S_t&=\min(D_t,\delta I_t+A_t),\\
-    L_t&=D_t-S_t,& I_{t+1}&=\delta I_t+A_t-S_t.
-    \end{aligned}
+        \begin{aligned}
+            W_t&=(1-\delta)I_t,& S_t&=\min(D_t,\delta I_t+A_t),\\
+            L_t&=D_t-S_t,& I_{t+1}&=\delta I_t+A_t-S_t.
+        \end{aligned}
     \]
+
     Disposal costs can depend on waste \(W_t\). Fractional loss suits bulk materials. For individual items with independent survival, draw the surviving count from \(\operatorname{Binomial}(I_t,\delta)\).
     """)
     return

@@ -73,10 +73,11 @@ def _(mo):
     The inequality \(Ax\leq b\) is interpreted componentwise: each row of \(A\) defines a linear inequality constraint.
 
     Equivalently, writing \(a_{ij}\) for the entry in row \(i\), column \(j\),
+
     \[
-    \min_x\sum_{j=1}^n c_jx_j
-    \quad\text{subject to}\quad
-    \sum_{j=1}^n a_{ij}x_j\le b_i,\quad i=1,\ldots,m.
+        \min_x\sum_{j=1}^n c_jx_j
+        \quad\text{subject to}\quad
+        \sum_{j=1}^n a_{ij}x_j\le b_i,\quad i=1,\ldots,m.
     \]
 
     The columns of \(A\) follow the same order as the variables in \(x\). To read a row, multiply each coefficient by its corresponding decision variable and add the products. The result is compared with the entry in the same row of \(b\).
@@ -84,12 +85,13 @@ def _(mo):
     Every finite LP can be put in this form. Multiply a \(\geq\) inequality by \(-1\) to reverse it. Replace an equality by two opposite inequalities. A lower bound such as nonnegativity becomes \(-x_j\le0\). Dropping an objective constant shifts the value but preserves the optimal decisions.
 
     If a maximum is attained on \(\mathcal F\), negating the objective reverses the value's sign while preserving the decisions:
+
     \[
-    \begin{aligned}
-    \max_{\mathcal F} f &= -\min_{\mathcal F}(-f),\\
-    \operatorname*{arg\,max}_{x\in\mathcal F} f(x)
-    &=\operatorname*{arg\,min}_{x\in\mathcal F}(-f(x)).
-    \end{aligned}
+        \begin{aligned}
+            \max_{\mathcal F} f &= -\min_{\mathcal F}(-f),\\
+            \operatorname*{arg\,max}_{x\in\mathcal F} f(x)
+            &=\operatorname*{arg\,min}_{x\in\mathcal F}(-f(x)).
+        \end{aligned}
     \]
     """)
     return
@@ -109,9 +111,11 @@ def _(mo):
 
     !!! info "Why a dot product is enough"
         Every linear functional \(f:\mathbb R^n\to\mathbb R\) has this representation. Let \(e_i\) have a one in position \(i\) and zeros elsewhere. Then
+
         \[
-        f(x)=f\left(\sum_i x_i e_i\right)=\sum_i x_i f(e_i)=c^\top x.
+            f(x)=f\left(\sum_i x_i e_i\right)=\sum_i x_i f(e_i)=c^\top x.
         \]
+
         Evaluating at each \(e_i\) forces \(c_i=f(e_i)\), so the coefficients are unique.
     """)
     return
@@ -128,9 +132,11 @@ def _(mo):
 
     !!! definition "Convex combination and convex set"
         For \(x,y\in X\subseteq\mathbb R^n\), a convex combination is
+
         \[
         z(\lambda)=(1-\lambda)x+\lambda y,\qquad 0\le\lambda\le1.
         \]
+
         The set \(X\) is convex if this entire line segment belongs to \(X\) for every pair \(x,y\in X\).
 
     Move the slider from \(x\) to \(y\). At \(\lambda=0.5\) the moving point is their midpoint. One point outside the set disproves convexity. A single segment inside the set cannot establish convexity for all pairs.
@@ -188,12 +194,14 @@ def _(mo):
 
     ???- proof "Proof"
         Take \(x,y\in\mathcal F\) and \(0\le\lambda\le1\). Since \(Ax\le b\), \(Ay\le b\) and both weights are nonnegative, linearity gives
+
         \[
         \begin{aligned}
         A((1-\lambda)x+\lambda y)&=(1-\lambda)Ax+\lambda Ay\\
         &\le(1-\lambda)b+\lambda b=b.
         \end{aligned}
         \]
+
         Thus \(z(\lambda)\in\mathcal F\). The restriction \(0\le\lambda\le1\) matters. Moving beyond an endpoint makes one weight negative, so the inequality step need no longer hold.
 
     ???- question "Mixing import plans ☠️"
@@ -267,13 +275,15 @@ def _(mo):
     ## Local and global optimizers
 
     !!! definition "Local and global minimizers"
-        Let \(f:\mathcal F\to\mathbb R\) and \(x^*\in\mathcal F\subseteq\mathbb R^n\). A **local minimizer** satisfies
-        \[
-        f(x^*)\le f(x)\quad\text{for all }x\in\mathcal F\text{ with }\|x-x^*\|<\varepsilon
-        \]
-        for some \(\varepsilon>0\). A **global minimizer** satisfies the inequality for every \(x\in\mathcal F\). Reverse the objective inequalities for maximizers.
+        Let \(f:\mathcal F\to\mathbb R\) and \(x^*\in\mathcal F\subseteq\mathbb R^n\). A local minimizer satisfies
 
-    The distance \(\|x-x^*\|\) measures the size of a change in the decision. For a single variable it is simply \(|x-x^*|\). At a boundary we compare only with nearby **feasible** decisions, just as we did for the generator at its capacity limit in Part I.
+        \[
+        f(x^*)\le f(x)\quad\text{for all }x\in\mathcal F\text{ with }\|x-x^*\|<\delta
+        \]
+
+        for some \(\delta>0\). A global minimizer satisfies the inequality for every \(x\in\mathcal F\). Reverse the objective inequalities for maximizers.
+
+    The distance \(\|x-x^*\|\) measures the size of a change in the decision. For a single variable it is simply \(|x-x^*|\). At a boundary we compare only with nearby feasible decisions, just as we did for the generator at its capacity limit in Part I.
 
     Every global minimizer is local. The converse can fail even on an interval. The curve below has \(f(-1)=-1\) and \(f(1)=-5\). The shaded neighborhood below contains no better point than the left minimum, but the right minimum is lower.
     """)
@@ -356,9 +366,11 @@ def _(mo):
 
     ???- proof "Uniqueness under strict convexity"
         If \(u\ne v\) both minimize \(f\) with value \(f^*\), their midpoint is feasible. Strict convexity gives
+
         \[
         f((u+v)/2)<\tfrac12 f(u)+\tfrac12 f(v)=f^*,
         \]
+
         a contradiction. By applying the same argument to \(-f\) for strict concavity and maximization problem.
 
     Every LP has the local-to-global guarantee because its feasible set is convex and its objective is affine. Strict convexity is sufficient for uniqueness in minimization, but the original import problem has a unique optimum even with a linear objective.
@@ -391,12 +403,14 @@ def _(mo):
     ### When a whole edge is optimal
 
     Consider
+
     \[
     \begin{aligned}
     \max_{x\in\mathbb R_+^2}\quad &x_1+x_2\\
     \text{subject to}\quad &5x_1+5x_2\le6.
     \end{aligned}
     \]
+
     Here \(\mathbb R_+^n=\{x\in\mathbb R^n\mid x_i\ge0,\ i=1,\ldots,n\}\).
 
     Move the contour \(x_1+x_2=Z\). How high can you raise \(Z\) before the line loses contact with the triangle?
@@ -448,9 +462,11 @@ def _(mo):
 
     !!! proposition "The set of optimal LP decisions is convex"
         If \(c^\top u=c^\top v=z^*\), then \(w=(1-\lambda)u+\lambda v\) is feasible for every \(\lambda\in[0,1]\), and
+
         \[
         c^\top w=(1-\lambda)c^\top u+\lambda c^\top v=z^*.
         \]
+
         Two distinct optimal decisions therefore give infinitely many others. The solver may return any one of them.
     """)
     return
@@ -462,6 +478,7 @@ def _(mo):
     ## Applying the matrix formulation
 
     For the Part I electricity problem, use \(x=(x_S,x_E)^\top\) and \(c=(40,60)^\top\). The supply requirement, two capacity limits and two nonnegativity bounds give
+
     \[
     \underbrace{\begin{bmatrix}
     -1&-1\\1&0\\0&1\\-1&0\\0&-1
@@ -470,12 +487,15 @@ def _(mo):
     \le
     \underbrace{\begin{bmatrix}-3200\\3100\\1000\\0\\0\end{bmatrix}}_b.
     \]
+
     Check the first row by multiplying it by \(-1\). There are \(m=5\) rows and \(n=2\) columns.
 
     For example, substituting the original plan \(x=(3100,100)^\top\) gives
+
     \[
     b-Ax=(0,0,900,3100,100)^\top.
     \]
+
     These are the slacks in row order. Every entry is nonnegative, so the plan is feasible. The zeros identify the binding supply requirement and Swedish capacity. The last two entries tell us how far each import quantity is above zero.
 
     Part I built a Pyomo `ConcreteModel` for one numerical instance. Here an `AbstractModel` defines the indexed variables, sums and inequalities once. Supplying different data creates new instances without rewriting the rules.
@@ -641,12 +661,14 @@ def _(mo):
     mo.md(r"""
     ### Equal prices and additional capacity
 
-    Restore Sweden's limit to 3,100 MWh and raise its price to match Estonia's €60/MWh. Every allocation meeting demand exactly now costs \(60\times3200=€192\,000\). With the original limits, Swedish imports can range from 2,200 to 3,100 MWh at that cost.
+    Restore Sweden's limit to 3,100 MWh and raise its price to match Estonia's €60/MWh. Every allocation meeting demand exactly now costs \(60\times3200=192\,000\)€. With the original limits, Swedish imports can range from 2,200 to 3,100 MWh at that cost.
 
     Now suppose a new 700 MW cable raises Estonia's limit to 1,700 MWh over the hour. Equal prices make suppliers interchangeable at the margin. The cable expands the range of optimal allocations:
+
     \[
-    \mathcal X^*=\{(x_S,3200-x_S)\mid1500\le x_S\le3100\}.
+        \mathcal{X}^*=\{(x_S,3200-x_S)\mid 1500\leq x_S\leq 3100\}.
     \]
+
     To check the endpoints, subtract the maximum Estonian import from the requirement. Sweden must supply at least \(3200-1700=1500\) MWh. At the other endpoint Sweden supplies its full capacity and Estonia supplies the remaining 100 MWh. Moving along the edge replaces one MWh from one supplier with exactly one from the other, at zero change in cost.
 
     HiGHS reports one allocation. An optimal termination status alone cannot establish uniqueness.

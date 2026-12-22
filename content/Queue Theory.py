@@ -456,7 +456,7 @@ def _(mo, queue_mm1_arrival_slider):
 
     mo.md(
         rf"""
-        For $\lambda = {_qperf_lambda:.1f}$ trucks/hour and
+        For $\lambda ={_qperf_lambda:.1f}$ trucks/hour and
         $\mu = {_qperf_mu:.0f}$ trucks/hour:
 
         | Quantity | Stationary expected value |

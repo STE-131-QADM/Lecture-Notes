@@ -422,29 +422,31 @@ def _(mo):
     Before solving this problem computationally, let us consider what we can conclude from the mathematical formulation. Both import prices are positive. Therefore, importing more electricity than necessary would only increase the total costs. Consequently, at the optimum,
 
     \[
-    x_S+x_E=3\,200.
+        x_S+x_E=3\,200.
     \]
 
     We can write
 
     \[
-    x_E=3\,200-x_S
+        x_E=3\,200-x_S
     \]
 
     and substitute this into the objective function:
 
     \[
-    \begin{aligned}
-    C(x_S)
-    &=40x_S+60(3\,200-x_S)\\
-    &=192\,000-20x_S.
-    \end{aligned}
+        \begin{aligned}
+            C(x_S)
+            &=40x_S+60(3\,200-x_S)\\
+            &=192\,000-20x_S.
+        \end{aligned}
     \]
 
     The Estonian bounds give \(0\le 3\,200-x_S\le1\,000\). Combining these with the Swedish bounds leaves
+
     \[
-    \min_{2\,200\le x_S\le3\,100}(192\,000-20x_S).
+        \min_{2\,200\le x_S\le3\,100}(192\,000-20x_S).
     \]
+
     We are back to a single decision on an interval. This affine objective decreases by €20 for each MWh shifted from Estonia to Sweden. The upper endpoint therefore gives the unique optimum,
 
     \[
@@ -454,11 +456,11 @@ def _(mo):
     The corresponding minimum cost is
 
     \[
-    \begin{aligned}
-    C(x_S^*,x_E^*)
-    &=40(3\,100)+60(100)\\
-    &=130\,000\text{ €}.
-    \end{aligned}
+        \begin{aligned}
+            C(x_S^*,x_E^*)
+            &=40(3\,100)+60(100)\\
+            &=130\,000\text{ €}.
+        \end{aligned}
     \]
 
     Notice that at the optimum, the entire available import capacity from Sweden is used, while the capacity from Estonia is not.
@@ -610,9 +612,11 @@ def _(mo):
     The objective function allows us to compare different feasible decisions. The lines along which the objective function takes a constant value are called *level curves*, or *contour lines*. Since our objective function is linear, these curves are straight lines. Moving between parallel contour lines changes the total cost, and our goal is to find the line corresponding to the lowest cost that still intersects the feasible region.
 
     For a given cost \(C\), rearranging \(40x_S+60x_E=C\) gives
+
     \[
-    x_E=\frac{C}{60}-\frac{2}{3}x_S.
+        x_E=\frac{C}{60}-\frac{2}{3}x_S.
     \]
+
     Every contour has slope \(-2/3\). Reducing \(C\) lowers the intercept. The red line shows the last contour that touches the feasible set as we move toward lower cost. The red dot marks the optimal decision.
 
     Notice that the optimal solution is located at a *vertex* (or *corner point*) of the feasible region. This is not a coincidence. An important property of linear optimization is that if a linear optimization problem has an optimal solution and its feasible region has at least one vertex, then at least one optimal solution is attained at a vertex.
@@ -620,13 +624,13 @@ def _(mo):
     At the original optimum, two constraints hold with equality:
 
     \[
-    x_S+x_E=3\,200
+        x_S+x_E=3\,200
     \]
 
     and
 
     \[
-    x_S=3\,100.
+        x_S=3\,100.
     \]
 
     These are called *binding constraints*. The capacity constraint for electricity imports from Estonia, on the other hand, is not binding because only 100 MWh of the available 1,000 MWh is used.
@@ -649,9 +653,11 @@ def _(mo):
     **Assumptions of this example.** We treat demand, domestic generation, prices and capacities as known for one hour. Linear models can also link decisions across periods or account for several demand scenarios.
 
     We ignore network interactions and transmission losses. Constant proportional losses still give a linear model. For instance, losing 2% of Swedish imports and 3% of Estonian imports would change the requirement to
+
     \[
-    0.98x_S+0.97x_E\geq3\,200.
+        0.98x_S+0.97x_E\geq3\,200.
     \]
+
     Actual losses can vary with power flows. Which assumptions would you check first before relying on the recommended imports?
     """)
     return
