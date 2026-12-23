@@ -101,9 +101,9 @@ These notes also includes multiple different kind of special boxes with slightly
 
 ## Disclosure on the use of AI
 
-While preparing these lecture notes, I have used AI. Main models used to generate these notes have been OpenAIs GPT 6.3 Astra, 6.2 Astra and 6.2 Sol. AI has been used to generate code, text and plots for the notes. The Notation chapter is mainly machine generated, and the main function of that chaper is to serve as a centralized dictionary for the concepts and notation used throughout the other chapters. I hope that it can help you if you find some mathematical notation cumbersome, but in other case you are free to ignore it.
+While preparing these lecture notes, I have used AI. The main models used to generate these notes have been OpenAI’s GPT 6.3 Astra, 6.2 Astra and 6.2 Sol. AI has been used to generate code, text and plots for the notes. The Notation chapter is mainly machine-generated, and the main function of that chapter is to serve as a centralized dictionary for the concepts and notation used throughout the other chapters. I hope that it can help you if you find some mathematical notation cumbersome, but otherwise, you are free to ignore it.
 
-The use of AI has been particularly helpful in finding the data sets that are used for the examples. I hope that using real data sets connected to the course themes have made the notes more interesting to read. 
+The use of AI has been particularly helpful for finding the data sets that are used for the examples in the lecture notes. I hope that using real data sets connected to the course themes has made the notes a more interesting read for you and given you an interesting look at how quantitative methods can be used to make decisions with real data.
 
 As always, any mistakes that are left in the text are entirely mine.
 
