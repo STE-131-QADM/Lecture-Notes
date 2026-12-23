@@ -18,38 +18,6 @@ __generated_with = "0.25.2"
 app = marimo.App(width="medium")
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    # Data-driven Decision Making Part I: Statistical Models for Optimization
-
-    <style>
-    .md-typeset a[href^="http://"],
-    .md-typeset a[href^="https://"] {
-        color: #1976D2 !important;
-    }
-
-    .md-typeset a[href^="http://"]:hover,
-    .md-typeset a[href^="https://"]:hover {
-        color: #0D47A1 !important;
-    }
-    </style>
-
-    In our earlier optimization examples, transportation costs, inventory demand, and other numerical inputs were usually provided. In practice, decision-makers often have to estimate these quantities using historical observations. The important question is not simply whether we can fit a statistical model: it is whether the model supplies the information needed for a good decision and whether we are able to capture the process in our model.
-
-    We will connect statistical inference to an operational problem: scheduling maintenance on a highway when traffic varies throughout the week. We have real hourly traffic measurements, so we can forecast traffic, choose maintenance windows with a mixed-integer linear programme (MILP), and evaluate the chosen schedule using measurements from a later period. This example provides an example that contains all of the main steps needed to estimate parameters for an optimization model. However, in other respects it is still quite lacking and we will build alternative specifications in the forthcoming lectures.
-
-    In this chapter we will study:
-
-    1. Conditional statistical decision problems and decision-relevant expectations.
-    2. The distinction between predictive associations and causal effects.
-    3. Information available when decisions are made and the possibility of data leakage.
-    4. Chronological validation of statistical predictions.
-    5. Using estimated coefficients in an optimization model and evaluating the resulting decisions.
-    """)
-    return
-
-
 @app.cell
 def _():
     import marimo as mo
@@ -97,6 +65,38 @@ def _():
         plt,
         pyo,
     )
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    # Data-driven Decision Making Part I: Statistical Models for Optimization
+
+    <style>
+    .md-typeset a[href^="http://"],
+    .md-typeset a[href^="https://"] {
+        color: #1976D2 !important;
+    }
+
+    .md-typeset a[href^="http://"]:hover,
+    .md-typeset a[href^="https://"]:hover {
+        color: #0D47A1 !important;
+    }
+    </style>
+
+    In our earlier optimization examples, transportation costs, inventory demand, and other numerical inputs were usually provided. In practice, decision-makers often have to estimate these quantities using historical observations. The important question is not simply whether we can fit a statistical model: it is whether the model supplies the information needed for a good decision and whether we are able to capture the process in our model.
+
+    We will connect statistical inference to an operational problem: scheduling maintenance on a highway when traffic varies throughout the week. We have real hourly traffic measurements, so we can forecast traffic, choose maintenance windows with a mixed-integer linear programme (MILP), and evaluate the chosen schedule using measurements from a later period. This example provides an example that contains all of the main steps needed to estimate parameters for an optimization model. However, in other respects it is still quite lacking and we will build alternative specifications in the forthcoming lectures.
+
+    In this chapter we will study:
+
+    1. Conditional statistical decision problems and decision-relevant expectations.
+    2. The distinction between predictive associations and causal effects.
+    3. Information available when decisions are made and the possibility of data leakage.
+    4. Chronological validation of statistical predictions.
+    5. Using estimated coefficients in an optimization model and evaluating the resulting decisions.
+    """)
+    return
 
 
 @app.cell(hide_code=True)
